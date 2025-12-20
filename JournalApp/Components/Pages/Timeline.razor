@@ -1,3 +1,204 @@
 @page "/timeline"
 
-<h3>Timeline</h3>
+<h3 class="page-title">Journal Timeline</h3>
+
+<div class="search-filter">
+    <input type="text"
+           placeholder="Search by title or content..."
+           value="@searchText"
+           @oninput="OnSearchChanged" />
+
+    <select value="@selectedMood" @onchange="OnMoodChanged">
+        <option value="All">All Moods</option>
+        <option value="Happy">😊 Happy</option>
+        <option value="Sad">😔 Sad</option>
+        <option value="Excited">😃 Excited</option>
+        <option value="Relaxed">😌 Relaxed</option>
+    </select>
+</div>
+
+<div class="timeline-container">
+    @foreach (var entry in PagedEntries)
+    {
+        <div class="timeline-card">
+            <div class="card-header">
+                <h4>@entry.Title</h4>
+                <span class="entry-date">
+                    @entry.CreatedAt.ToString("dd MMM yyyy")
+                </span>
+            </div>
+
+            <div class="card-body">
+                <p>@entry.ContentPreview</p>
+
+                <div class="moods-tags">
+                    <span class="entry-mood @entry.PrimaryMood.ToLower()">
+                        @entry.PrimaryMoodEmoji @entry.PrimaryMood
+                    </span>
+
+                    @if (entry.SecondaryMoods != null)
+                    {
+                        @foreach (var mood in entry.SecondaryMoods)
+                        {
+                            <span class="entry-mood secondary">
+                                @GetMoodEmoji(mood) @mood
+                            </span>
+                        }
+                    }
+
+                    <div class="entry-tags">
+                        @foreach (var tag in entry.Tags)
+                        {
+                            <span class="tag">@tag</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="pagination">
+        <button @onclick="PreviousPage" disabled="@(currentPage == 1)">
+            Previous
+        </button>
+
+        <span>Page @currentPage of @TotalPages</span>
+
+        <button @onclick="NextPage" disabled="@(currentPage == TotalPages)">
+            Next
+        </button>
+    </div>
+</div>
+
+@code {
+
+    
+
+    private string searchText = string.Empty;
+    private string selectedMood = "All";
+
+    private int currentPage = 1;
+    private int pageSize = 3;
+
+    
+    private List<JournalEntry> allEntries = new()
+    {
+        new JournalEntry
+        {
+            Title = "Morning Reflections",
+            Content = "Today I felt productive and happy. I finished my tasks early and planned the rest of the week.",
+            CreatedAt = new DateTime(2025, 12, 18, 8, 30, 0),
+            UpdatedAt = new DateTime(2025, 12, 18, 8, 45, 0),
+            PrimaryMood = "Happy",
+            SecondaryMoods = new() { "Grateful", "Confident" },
+            Tags = new() { "Work", "Personal Growth" }
+        },
+        new JournalEntry
+        {
+            Title = "Evening Thoughts",
+            Content = "Relaxed after a long walk in the park. Thought about future goals and personal wellbeing.",
+            CreatedAt = new DateTime(2025, 12, 17, 19, 0, 0),
+            UpdatedAt = new DateTime(2025, 12, 17, 19, 0, 0),
+            PrimaryMood = "Relaxed",
+            SecondaryMoods = new() { "Thoughtful" },
+            Tags = new() { "Health", "Reflection" }
+        },
+        new JournalEntry
+        {
+            Title = "Weekend Adventures",
+            Content = "Went hiking with friends and explored nature. Took some great photos and enjoyed the fresh air.",
+            CreatedAt = new DateTime(2025, 12, 16, 10, 0, 0),
+            UpdatedAt = new DateTime(2025, 12, 16, 10, 0, 0),
+            PrimaryMood = "Excited",
+            SecondaryMoods = new() { "Curious" },
+            Tags = new() { "Travel", "Hobbies" }
+        }
+    };
+
+    
+
+    private IEnumerable<JournalEntry> FilteredEntries =>
+        allEntries
+            .Where(e =>
+                (string.IsNullOrWhiteSpace(searchText)
+                    || e.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+                    || e.Content.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                &&
+                (selectedMood == "All" || e.PrimaryMood == selectedMood)
+            )
+            .OrderByDescending(e => e.CreatedAt);
+
+    private IEnumerable<JournalEntry> PagedEntries =>
+        FilteredEntries
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private int TotalPages =>
+        (int)Math.Ceiling(FilteredEntries.Count() / (double)pageSize);
+    
+
+    private void OnMoodChanged(ChangeEventArgs e)
+    {
+        selectedMood = e.Value?.ToString() ?? "All";
+        currentPage = 1;
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+    }
+
+    
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+            currentPage++;
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+            currentPage--;
+    }
+
+    
+    private class JournalEntry
+    {
+        public string Title { get; set; }
+        public string Content { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+
+        public string PrimaryMood { get; set; }
+        public List<string> SecondaryMoods { get; set; } = new();
+        public List<string> Tags { get; set; } = new();
+
+        public string ContentPreview =>
+            Content.Length > 120 ? Content.Substring(0, 120) + "..." : Content;
+
+        public string PrimaryMoodEmoji => GetMoodEmoji(PrimaryMood);
+    }
+
+    
+    private static string GetMoodEmoji(string mood)
+    {
+        return mood.ToLower() switch
+        {
+            "happy" => "😊",
+            "calm" => "😌",
+            "sad" => "😔",
+            "stressed" => "😣",
+            "excited" => "😃",
+            "relaxed" => "😌",
+            "grateful" => "✨",
+            "thoughtful" => "🤔",
+            "confident" => "💪",
+            "curious" => "🔍",
+            "lonely" => "🤍",
+            _ => "🙂"
+        };
+    }
+}
