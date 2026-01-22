@@ -1,0 +1,317 @@
+@page "/timeline"
+@using JournalApp.Data
+@using JournalApp.Models
+@inject AppDbContext Db
+@inject NavigationManager Nav
+@using Microsoft.EntityFrameworkCore
+@using System.Threading.Tasks
+
+<div class="timeline-container">
+    <h2 class="page-title">📔 My Journal</h2>
+
+    <!-- Search & Filter -->
+    <div class="search-filter">
+        <input placeholder="Search journal..."
+               value="@searchText"
+               @oninput="OnSearchInput" />
+
+        <!-- DATE RANGE FILTER -->
+        <label>Filter by date range:</label>
+        <div class="date-inputs">
+            <input type="date" 
+                   value="@(startDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" 
+                   @onchange="OnStartDateChanged" />
+            <span>to</span>
+            <input type="date" 
+                   value="@(endDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" 
+                   @onchange="OnEndDateChanged" />
+            @if (startDate.HasValue || endDate.HasValue)
+            {
+                <button @onclick="ClearDateFilter" class="btn-clear">Clear</button>
+            }
+        </div>
+
+        <!-- MOOD FILTER -->
+        <label>Filter by mood:</label>
+        <select multiple size="6" @onchange="OnMoodsChanged">
+            <option value="" disabled selected="@(!selectedMoods.Any())">
+                Choose mood(s)...
+            </option>
+            @foreach (var mood in AllMoodDefinitions.Keys.OrderBy(k => k))
+            {
+                <option value="@mood" selected="@selectedMoods.Contains(mood)">
+                    @AllMoodDefinitions[mood].Emoji @mood
+                </option>
+            }
+        </select>
+
+        @if (selectedMoods.Any())
+        {
+            <div class="selected-moods">
+                <span>Selected:</span>
+                @foreach (var m in selectedMoods.OrderBy(m => m))
+                {
+                    <span class="badge" @onclick="() => RemoveMood(m)">
+                        @AllMoodDefinitions[m].Emoji @m <span class="remove">×</span>
+                    </span>
+                }
+            </div>
+            <button @onclick="ClearMoods" class="btn-clear">Clear moods</button>
+        }
+    </div>
+
+    @if (!pagedEntries.Any())
+    {
+        <p class="no-entries">No journal entries match the current filters.</p>
+    }
+    else
+    {
+        @foreach (var entry in pagedEntries)
+        {
+            <div class="timeline-card">
+                <div class="card-header">
+                    <h4>@entry.Title</h4>
+                    <span class="entry-date">@entry.CreatedAt.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="card-body">
+                    @((MarkupString)entry.Content)
+
+                    <div class="moods-tags">
+                        @if (!string.IsNullOrWhiteSpace(entry.PrimaryMood))
+                        {
+                            var moodInfo = AllMoodDefinitions.GetValueOrDefault(entry.PrimaryMood, (Emoji: "🙂", ColorClass: "neutral"));
+                            <span class="entry-mood @moodInfo.ColorClass">
+                                @moodInfo.Emoji @entry.PrimaryMood
+                            </span>
+                        }
+                        @foreach (var mood in GetSecondaryMoods(entry.SecondaryMoods))
+                        {
+                            var moodInfo = AllMoodDefinitions.GetValueOrDefault(mood, (Emoji: "✨", ColorClass: "secondary"));
+                            <span class="entry-mood secondary @moodInfo.ColorClass">
+                                @moodInfo.Emoji @mood
+                            </span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(entry.Tags))
+                    {
+                        <div class="entry-tags">
+                            @foreach (var tag in GetTags(entry.Tags))
+                            {
+                                <span class="tag">#@tag</span>
+                            }
+                        </div>
+                    }
+
+                    <div class="entry-actions">
+                        <button class="icon-btn edit" @onclick="() => EditEntry(entry.Id)" title="Edit entry">
+                            ✏️
+                        </button>
+                        <button class="icon-btn delete" @onclick="() => DeleteEntry(entry.Id)" title="Delete entry">
+                            🗑
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <button disabled="@(_page == 1)" @onclick="PrevPage">⬅ Prev</button>
+        <span>Page @_page of @totalPages</span>
+        <button disabled="@(_page == totalPages)" @onclick="NextPage">Next ➡</button>
+    </div>
+</div>
+
+@code {
+    private List<JournalEntry> allEntries = new();
+    private List<JournalEntry> pagedEntries = new();
+    private string searchText = "";
+    private DateTime? startDate;
+    private DateTime? endDate;
+    private HashSet<string> selectedMoods = new();
+    private int _page = 1;
+    private const int PageSize = 5;
+    private int totalPages = 1;
+    private CancellationTokenSource? _debounceCts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Set default date range to today on first load
+        if (!startDate.HasValue) startDate = DateTime.Today;
+        if (!endDate.HasValue)   endDate   = DateTime.Today;
+
+        await LoadEntries();
+    }
+
+    private async Task LoadEntries()
+    {
+        var query = Db.JournalEntries.AsQueryable();
+
+        // Search
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            var lower = searchText.Trim().ToLower();
+            query = query.Where(e =>
+                EF.Functions.Like((e.Title ?? "").ToLower(), $"%{lower}%") ||
+                EF.Functions.Like((e.Content ?? "").ToLower(), $"%{lower}%"));
+        }
+
+        // Date range (now defaults to today → today)
+        if (startDate.HasValue)
+            query = query.Where(e => e.CreatedAt >= startDate.Value.Date);
+        if (endDate.HasValue)
+            query = query.Where(e => e.CreatedAt < endDate.Value.Date.AddDays(1));
+
+        // Mood filter
+        if (selectedMoods.Any())
+        {
+            query = query.Where(e =>
+                selectedMoods.Contains(e.PrimaryMood!) ||
+                selectedMoods.Any(m => (e.SecondaryMoods ?? "").Contains(m)));
+        }
+
+        allEntries = await query
+            .OrderByDescending(e => e.CreatedAt)
+            .ToListAsync();
+
+        totalPages = (int)Math.Ceiling((double)allEntries.Count / PageSize);
+        if (totalPages == 0) totalPages = 1;
+        if (_page > totalPages) _page = totalPages;
+
+        pagedEntries = allEntries
+            .Skip((_page - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+
+        StateHasChanged();
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? "";
+        _page = 1;
+        await LoadEntriesWithDebounce();
+    }
+
+    private async Task LoadEntriesWithDebounce()
+    {
+        _debounceCts?.Cancel();
+        _debounceCts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(300, _debounceCts.Token);
+            await LoadEntries();
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private async Task OnMoodsChanged(ChangeEventArgs e)
+    {
+        selectedMoods.Clear();
+        if (e.Value is string[] values)
+        {
+            foreach (var val in values.Where(v => !string.IsNullOrWhiteSpace(v)))
+                selectedMoods.Add(val);
+        }
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task RemoveMood(string mood)
+    {
+        selectedMoods.Remove(mood);
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task ClearMoods()
+    {
+        selectedMoods.Clear();
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task OnStartDateChanged(ChangeEventArgs e)
+    {
+        startDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task OnEndDateChanged(ChangeEventArgs e)
+    {
+        endDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task ClearDateFilter()
+    {
+        startDate = DateTime.Today;
+        endDate   = DateTime.Today;
+        _page = 1;
+        await LoadEntries();
+    }
+
+    private async Task PrevPage()
+    {
+        if (_page > 1)
+        {
+            _page--;
+            await LoadEntries();
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (_page < totalPages)
+        {
+            _page++;
+            await LoadEntries();
+        }
+    }
+
+    private void EditEntry(int id) => Nav.NavigateTo($"/edit/{id}");
+
+    private async Task DeleteEntry(int id)
+    {
+        var entry = await Db.JournalEntries.FindAsync(id);
+        if (entry != null)
+        {
+            Db.JournalEntries.Remove(entry);
+            await Db.SaveChangesAsync();
+            await LoadEntries();
+        }
+    }
+
+    private static List<string> GetSecondaryMoods(string? moods) =>
+        string.IsNullOrWhiteSpace(moods)
+            ? new()
+            : moods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    private static List<string> GetTags(string? tags) =>
+        string.IsNullOrWhiteSpace(tags)
+            ? new()
+            : tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    private readonly Dictionary<string, (string Emoji, string ColorClass)> AllMoodDefinitions = new()
+    {
+        { "Happy",    ("😊", "happy")     },
+        { "Excited",  ("🤩", "excited")   },
+        { "Relaxed",  ("😌", "relaxed")   },
+        { "Grateful", ("🙏", "grateful")  },
+        { "Confident",("😎", "confident") },
+        { "Calm",     ("😐", "calm")      },
+        { "Thoughtful",("🤔", "thoughtful")},
+        { "Curious",  ("🧐", "curious")   },
+        { "Nostalgic",("🕰️", "nostalgic") },
+        { "Bored",    ("😑", "bored")     },
+        { "Sad",      ("😢", "sad")       },
+        { "Angry",    ("😡", "angry")     },
+        { "Stressed", ("😖", "stressed")  },
+        { "Lonely",   ("😔", "lonely")    },
+        { "Anxious",  ("😰", "anxious")   }
+    };
+}

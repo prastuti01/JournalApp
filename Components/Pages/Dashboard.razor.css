@@ -1,0 +1,512 @@
+/* Dashboard Container */
+.dashboard-container {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* Page Title */
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #6d28d9;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+/* Loading State */
+.loading {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.loading p {
+    font-size: 1.2rem;
+    color: #6b7280;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.8rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+}
+
+.stat-icon {
+    font-size: 3rem;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card.streak .stat-icon {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-card.best-streak .stat-icon {
+    background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+}
+
+.stat-card.total .stat-icon {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.stat-card.missed .stat-icon {
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-content h3 {
+    font-size: 0.95rem;
+    color: #6b7280;
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #6d28d9;
+    margin: 0;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #9ca3af;
+}
+
+/* Analytics Section */
+.analytics-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    width: 100%;
+    max-width: 1200px;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #6d28d9;
+    margin: 0 0 1.5rem 0;
+}
+
+.no-data {
+    text-align: center;
+    color: #9ca3af;
+    padding: 2rem;
+    font-style: italic;
+}
+
+/* Mood Distribution */
+.mood-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.mood-item {
+    display: grid;
+    grid-template-columns: 200px 1fr 80px;
+    align-items: center;
+    gap: 1rem;
+}
+
+.mood-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.mood-emoji {
+    font-size: 1.5rem;
+}
+
+.mood-name {
+    color: #374151;
+}
+
+.mood-count {
+    color: #9ca3af;
+    font-size: 0.9rem;
+}
+
+.mood-bar-container {
+    background: #f3f4f6;
+    border-radius: 10px;
+    height: 30px;
+    overflow: hidden;
+}
+
+.mood-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.mood-bar.happy { background: linear-gradient(90deg, #fef08a, #fde047); }
+.mood-bar.excited { background: linear-gradient(90deg, #fde047, #facc15); }
+.mood-bar.relaxed { background: linear-gradient(90deg, #bfdbfe, #93c5fd); }
+.mood-bar.grateful { background: linear-gradient(90deg, #d9f99d, #bef264); }
+.mood-bar.confident { background: linear-gradient(90deg, #a7f3d0, #6ee7b7); }
+.mood-bar.calm { background: linear-gradient(90deg, #93c5fd, #60a5fa); }
+.mood-bar.thoughtful { background: linear-gradient(90deg, #e0e7ff, #c7d2fe); }
+.mood-bar.curious { background: linear-gradient(90deg, #c7d2fe, #a5b4fc); }
+.mood-bar.nostalgic { background: linear-gradient(90deg, #fde68a, #fcd34d); }
+.mood-bar.bored { background: linear-gradient(90deg, #d1d5db, #9ca3af); }
+.mood-bar.sad { background: linear-gradient(90deg, #fecaca, #fca5a5); }
+.mood-bar.angry { background: linear-gradient(90deg, #fca5a5, #f87171); }
+.mood-bar.stressed { background: linear-gradient(90deg, #fdba74, #fb923c); }
+.mood-bar.lonely { background: linear-gradient(90deg, #fda4af, #fb7185); }
+.mood-bar.anxious { background: linear-gradient(90deg, #fed7aa, #fdba74); }
+
+.mood-percentage {
+    text-align: right;
+    font-weight: 600;
+    color: #6d28d9;
+}
+
+/* Top Moods */
+.top-moods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.top-mood-card {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.top-mood-card:hover {
+    transform: scale(1.05);
+}
+
+.top-mood-card.happy { background: linear-gradient(135deg, #fef08a, #fde047); }
+.top-mood-card.excited { background: linear-gradient(135deg, #fde047, #facc15); }
+.top-mood-card.relaxed { background: linear-gradient(135deg, #bfdbfe, #93c5fd); }
+.top-mood-card.grateful { background: linear-gradient(135deg, #d9f99d, #bef264); }
+.top-mood-card.confident { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); }
+.top-mood-card.calm { background: linear-gradient(135deg, #93c5fd, #60a5fa); }
+.top-mood-card.sad { background: linear-gradient(135deg, #fecaca, #fca5a5); }
+.top-mood-card.stressed { background: linear-gradient(135deg, #fdba74, #fb923c); }
+
+.rank-badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: #6d28d9;
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(109,40,217,0.3);
+}
+
+.mood-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.big-emoji {
+    font-size: 3rem;
+}
+
+.top-mood-card h4 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #374151;
+    margin: 0;
+}
+
+.top-mood-card p {
+    font-size: 0.95rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+/* Tag Cloud */
+.tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.cloud-tag {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    font-weight: 600;
+    transition: transform 0.2s ease;
+}
+
+.cloud-tag:hover {
+    transform: scale(1.1);
+}
+
+.tag-count {
+    font-size: 0.8em;
+    opacity: 0.9;
+}
+
+/* Tag Breakdown */
+.tag-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tag-breakdown-item {
+    display: grid;
+    grid-template-columns: 200px 1fr 80px;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tag-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.tag-name {
+    font-weight: 600;
+    color: #6d28d9;
+}
+
+.tag-stat {
+    font-size: 0.85rem;
+    color: #9ca3af;
+}
+
+.tag-bar-container {
+    background: #f3f4f6;
+    border-radius: 10px;
+    height: 30px;
+    overflow: hidden;
+}
+
+.tag-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.tag-percentage {
+    text-align: right;
+    font-weight: 600;
+    color: #6d28d9;
+}
+
+/* Word Count Stats */
+.word-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.word-stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 1.5rem;
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+}
+
+.word-stat-card h4 {
+    font-size: 0.95rem;
+    margin: 0 0 0.8rem 0;
+    opacity: 0.9;
+}
+
+.big-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Trend Chart */
+.trend-chart {
+    margin-top: 2rem;
+}
+
+.chart-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 1rem;
+}
+
+.chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 250px;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.chart-bar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 40px;
+}
+
+.chart-bar {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px 8px 0 0;
+    min-height: 5px;
+    transition: height 0.5s ease;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.3rem;
+}
+
+.bar-value {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: white;
+}
+
+.bar-label {
+    font-size: 0.7rem;
+    color: #6b7280;
+    writing-mode: horizontal-tb;
+    text-align: center;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.action-btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.action-btn.secondary {
+    background: white;
+    color: #6d28d9;
+    border: 2px solid #6d28d9;
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mood-item,
+    .tag-breakdown-item {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .mood-percentage,
+    .tag-percentage {
+        text-align: left;
+    }
+
+    .chart-bars {
+        height: 200px;
+    }
+
+    .quick-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+}

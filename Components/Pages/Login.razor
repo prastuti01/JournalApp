@@ -1,0 +1,81 @@
+@page "/login"
+
+<div class="login-container">
+
+    <!-- Header -->
+    <div class="journal-header">
+        <h1>Your Journal Awaits</h1>
+        <p>Unfold the pages of your thoughts</p>
+    </div>
+
+    <!-- Card -->
+    <div class="login-card">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to your personal sanctuary</p>
+
+        <form class="login-form" @onsubmit="HandleSubmit" novalidate>
+
+            <!-- Username -->
+            <div class="input-group">
+                <span class="material-icons">person</span>
+                <input type="text"
+                       placeholder="Username"
+                       @bind="loginModel.Username" />
+            </div>
+
+            <!-- Password -->
+            <div class="input-group">
+                <span class="material-icons">lock</span>
+                <input type="@PasswordInputType"
+                       placeholder="Password"
+                       @bind="loginModel.Password" />
+
+                <button type="button"
+                        class="eye-btn"
+                        @onclick="TogglePassword">
+                    <span class="material-icons">
+                        @(showPassword ? "visibility_off" : "visibility")
+                    </span>
+                </button>
+            </div>
+
+            <!-- Button -->
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="message">@message</div>
+            }
+        </form>
+    </div>
+
+</div>
+
+@code {
+    private LoginModel loginModel = new();
+    private bool showPassword;
+    private string? message;
+
+    private string PasswordInputType => showPassword ? "text" : "password";
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private void HandleSubmit()
+    {
+        if (loginModel.Username == "admin" && loginModel.Password == "1234")
+            message = "Welcome back, storyteller.";
+        else
+            message = "Invalid username or password.";
+    }
+
+    class LoginModel
+    {
+        public string Username { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+}

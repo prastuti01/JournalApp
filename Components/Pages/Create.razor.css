@@ -1,0 +1,265 @@
+.page-bg {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.journal-card {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    
+}
+
+.page-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #6d28d9;
+}
+
+.date-text {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 20px;
+}
+
+.input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-top: 10px;
+    border-radius: 14px;
+    border: 2px solid #e5e7eb;
+    font-size: 15px;
+}
+
+.input:focus {
+    outline: none;
+    border-color: #a78bfa;
+}
+
+.title-input {
+    font-weight: 600;
+    font-size: 17px;
+}
+
+.content-input {
+    min-height: 220px;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.section-label {
+    margin-top: 22px;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* Required indicator */
+.required {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+/* Validation text */
+.validation-text {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #dc2626;
+}
+
+.mood-group {
+    margin-top: 18px;
+}
+
+.mood-subgroup {
+    margin-top: 12px;
+}
+
+.sub-label {
+    font-weight: 600;
+    color: #6b7280;
+    font-size: 15px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* Mood Rows */
+.mood-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.mood {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #f3f4f6;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.mood:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+.mood:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.happy { background: #fde68a; }
+.excited { background: #fef08a; }
+.relaxed { background: #d9f99d; }
+.grateful { background: #fef08a; }
+.confident { background: #d9f99d; }
+
+.calm { background: #bfdbfe; }
+.thoughtful { background: #dbeafe; }
+.curious { background: #bfdbfe; }
+.nostalgic { background: #dbeafe; }
+.bored { background: #bfdbfe; }
+
+.sad { background: #fecaca; }
+.angry { background: #fca5a5; }
+.stressed { background: #fca5a5; }
+.lonely { background: #fecaca; }
+.anxious { background: #fca5a5; }
+
+/* Selected Mood/Tag */
+.mood.selected,
+.tag.selected {
+    background: #c4b5fd !important;
+    color: #4c1d95 !important;
+    transform: scale(1.08);
+    box-shadow: 0 4px 14px rgba(167, 139, 250, 0.4);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.tag {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    background: #ede9fe;
+    color: #5b21b6;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tag:hover {
+    transform: scale(1.05);
+    background: #ddd6fe;
+}
+
+.custom-tag-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+    align-items: center;
+}
+
+.custom-tag-input {
+    flex: 1;
+}
+
+.custom-add-btn {
+    padding: 12px 24px;
+    background: linear-gradient(90deg, #a78bfa, #7c3aed);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.custom-add-btn:hover {
+    opacity: 0.9;
+    transform: scale(1.03);
+}
+
+/* ========================= */
+/* RICH TEXT EDITOR (QUILL) */
+/* ========================= */
+
+.editor-container {
+    margin-top: 10px;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fafafa;
+}
+
+.editor-container:focus-within {
+    border-color: #a78bfa;
+}
+
+/* Quill toolbar */
+.editor-container .ql-toolbar {
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    border-radius: 14px 14px 0 0;
+    background: #f9fafb;
+}
+
+/* Quill editor area */
+.editor-container .ql-container {
+    border: none;
+    font-family: inherit;
+}
+
+.editor-container .ql-editor {
+    min-height: 220px;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 14px;
+}
+
+/* Placeholder text */
+.editor-container .ql-editor.ql-blank::before {
+    color: #9ca3af;
+    font-style: normal;
+}
+
+/* SAVE BUTTON */
+.save-btn {
+    width: 100%;
+    margin-top: 32px;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.save-btn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

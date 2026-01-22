@@ -1,0 +1,75 @@
+﻿@code {
+    // UI-only auth flag
+    private bool isLoggedIn = false;
+
+    private void Logout()
+    {
+        isLoggedIn = false;
+    }
+}
+
+<div class="top-row px-3 navbar navbar-dark">
+    <div class="container-fluid text-center">
+        <a class="navbar-brand" href="">Journalia</a>
+    </div>
+</div>
+
+<input type="checkbox"
+       title="Navigation menu"
+       class="navbar-toggler" />
+
+<div class="nav-scrollable">
+    <nav class="nav flex-column">
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="">
+                <span class="bi bi-bar-chart-nav-menu"></span>
+                Dashboard
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="create">
+                <span class="bi bi-plus-square-fill-nav-menu"></span>
+                Create
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="calendar">
+                <span class="bi bi-calendar-event-nav-menu"></span>
+                Calendar
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="timeline">
+                <span class="bi bi-clock-history-nav-menu"></span>
+                My Journals
+            </NavLink>
+        </div>
+        
+
+        <!-- AUTH (UI ONLY, CORRECT ICON) -->
+        <div class="nav-item px-3 mt-3 border-top pt-3">
+
+            @if (isLoggedIn)
+            {
+                <button class="nav-link text-danger"
+                        @onclick="Logout">
+                    <span class="bi bi-box-arrow-right-nav-menu"></span>
+                    Logout
+                </button>
+            }
+            else
+            {
+                <NavLink class="nav-link" href="register">
+                    <span class="bi bi-person-plus-fill-nav-menu"></span>
+                    Register
+                </NavLink>
+            }
+
+        </div>
+
+    </nav>
+</div>

@@ -1,0 +1,310 @@
+@page "/create"
+@inject IJSRuntime JS
+@inject JournalApp.Data.AppDbContext Db
+
+<div class="page-bg">
+    <div class="journal-card">
+
+        <h2 class="page-title">📝 Create Journal Entry</h2>
+        <p class="date-text">
+            Created: @CreatedAt.ToString("dddd, dd MMM yyyy • HH:mm")
+        </p>
+
+        <!-- Title -->
+        <input class="input title-input"
+               placeholder="Entry title"
+               @bind="EntryTitle" />
+
+        @if (string.IsNullOrWhiteSpace(EntryTitle) && ShowValidation)
+        {
+            <p class="validation-text">Title is required.</p>
+        }
+
+        <!-- PRIMARY MOOD -->
+        <div class="mood-group">
+            <p class="section-label group-label"
+               @onclick="() => ShowPrimaryMoods = !ShowPrimaryMoods">
+                Primary Mood <span class="required">*</span>
+                <span class="dropdown-icon">
+                    @(ShowPrimaryMoods ? "▲" : "▼")
+                </span>
+            </p>
+
+            @if (!ShowPrimaryMoods && PrimaryMood != null)
+            {
+                <div class="mood-row">
+                    <span class="mood selected @AllMoods[PrimaryMood].ColorClass">
+                        @AllMoods[PrimaryMood].Emoji @PrimaryMood
+                    </span>
+                </div>
+            }
+
+            @if (ShowPrimaryMoods)
+            {
+                <div class="mood-subgroup">
+                    <span class="sub-label">Positive 😊</span>
+                    <div class="mood-row">
+                        @foreach (var mood in PositiveMoods)
+                        {
+                            <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
+                                    @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                @mood.Value.Emoji @mood.Key
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mood-subgroup">
+                    <span class="sub-label">Neutral 🤔</span>
+                    <div class="mood-row">
+                        @foreach (var mood in NeutralMoods)
+                        {
+                            <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
+                                    @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                @mood.Value.Emoji @mood.Key
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mood-subgroup">
+                    <span class="sub-label">Negative 😔</span>
+                    <div class="mood-row">
+                        @foreach (var mood in NegativeMoods)
+                        {
+                            <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
+                                    @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                @mood.Value.Emoji @mood.Key
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (PrimaryMood == null && ShowValidation)
+            {
+                <p class="validation-text">Primary mood is required.</p>
+            }
+        </div>
+
+        <!-- SECONDARY MOODS -->
+        <div class="mood-group">
+            <p class="section-label group-label"
+               @onclick="() => ShowSecondaryMoods = !ShowSecondaryMoods">
+                Secondary Moods (Select any 2)
+                <span class="dropdown-icon">
+                    @(ShowSecondaryMoods ? "▲" : "▼")
+                </span>
+            </p>
+
+            @if (!ShowSecondaryMoods && SecondaryMoods.Any())
+            {
+                <div class="mood-row">
+                    @foreach (var mood in SecondaryMoods)
+                    {
+                        <span class="mood selected @AllMoods[mood].ColorClass">
+                            @AllMoods[mood].Emoji @mood
+                        </span>
+                    }
+                </div>
+            }
+
+            @if (ShowSecondaryMoods)
+            {
+                <div class="mood-row">
+                    @foreach (var mood in AllMoods)
+                    {
+                        <button class="mood @(SecondaryMoods.Contains(mood.Key) ? "selected" : "") @mood.Value.ColorClass"
+                                disabled="@(SecondaryMoods.Count == 2 && !SecondaryMoods.Contains(mood.Key))"
+                                @onclick="@(() => ToggleSecondaryMood(mood.Key))">
+                            @mood.Value.Emoji @mood.Key
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- TAGS -->
+        <div class="mood-group">
+            <p class="section-label group-label"
+               @onclick="() => ShowTags = !ShowTags">
+                Tags
+                <span class="dropdown-icon">
+                    @(ShowTags ? "▲" : "▼")
+                </span>
+            </p>
+
+            @if (!ShowTags && SelectedTags.Any())
+            {
+                <div class="tags">
+                    @foreach (var tag in SelectedTags)
+                    {
+                        <span class="tag selected">@tag</span>
+                    }
+                </div>
+            }
+
+            @if (ShowTags)
+            {
+                <div class="tags">
+                    @foreach (var tag in PredefinedTags)
+                    {
+                        <span class="tag @(SelectedTags.Contains(tag) ? "selected" : "")"
+                              @onclick="@(() => ToggleTag(tag))">
+                            @tag
+                        </span>
+                    }
+                </div>
+
+                <div class="custom-tag-row">
+                    <input class="input custom-tag-input"
+                           placeholder="Add custom tag"
+                           @bind="CustomTag" />
+
+                    <button class="custom-add-btn"
+                            @onclick="AddCustomTag">
+                        + Add
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- JOURNAL CONTENT -->
+        <div class="mood-group">
+            <p class="section-label">
+                Write your Journal
+            </p>
+
+            <div class="editor-container">
+                <div id="editor"></div>
+            </div>
+        </div>
+
+        <!-- SAVE -->
+        <button class="save-btn"
+                @onclick="SaveEntry">
+            💾 Save Today’s Entry
+        </button>
+
+    </div>
+</div>
+
+@code {
+
+    private bool ShowPrimaryMoods;
+    private bool ShowSecondaryMoods;
+    private bool ShowTags;
+    private bool ShowValidation;
+
+    private DateTime CreatedAt = DateTime.Now;
+    private DateTime UpdatedAt = DateTime.Now;
+
+    private string EntryTitle = string.Empty;
+    private string Content = string.Empty;
+
+    private string? PrimaryMood;
+    private List<string> SecondaryMoods = new();
+    private List<string> SelectedTags = new();
+    private string CustomTag = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("quillEditor.initialize", "editor");
+        }
+    }
+
+    private async Task SaveEntry()
+    {
+        ShowValidation = true;
+
+        if (string.IsNullOrWhiteSpace(EntryTitle) || PrimaryMood == null)
+            return;
+
+        Content = await JS.InvokeAsync<string>("quillEditor.getHtml");
+
+        var entry = new JournalApp.Models.JournalEntry
+        {
+            Title = EntryTitle,
+            Content = Content,
+            PrimaryMood = PrimaryMood,
+            SecondaryMoods = string.Join(",", SecondaryMoods),
+            Tags = string.Join(",", SelectedTags),
+            CreatedAt = CreatedAt,
+            UpdatedAt = DateTime.Now
+        };
+
+        Db.JournalEntries.Add(entry);
+        await Db.SaveChangesAsync();
+
+        Console.WriteLine("Journal Entry saved to SQLite");
+    }
+
+    private void SelectPrimaryMood(string mood) => PrimaryMood = mood;
+
+    private void ToggleSecondaryMood(string mood)
+    {
+        if (SecondaryMoods.Contains(mood))
+            SecondaryMoods.Remove(mood);
+        else if (SecondaryMoods.Count < 2)
+            SecondaryMoods.Add(mood);
+    }
+
+    private void ToggleTag(string tag)
+    {
+        if (SelectedTags.Contains(tag))
+            SelectedTags.Remove(tag);
+        else
+            SelectedTags.Add(tag);
+    }
+
+    private void AddCustomTag()
+    {
+        if (!string.IsNullOrWhiteSpace(CustomTag))
+        {
+            SelectedTags.Add(CustomTag.Trim());
+            CustomTag = string.Empty;
+        }
+    }
+
+    private readonly Dictionary<string, (string Emoji, string ColorClass)> PositiveMoods = new()
+    {
+        {"Happy", ("😊", "happy")},
+        {"Excited", ("🤩", "excited")},
+        {"Relaxed", ("😌", "relaxed")},
+        {"Grateful", ("🙏", "grateful")},
+        {"Confident", ("😎", "confident")}
+    };
+
+    private readonly Dictionary<string, (string Emoji, string ColorClass)> NeutralMoods = new()
+    {
+        {"Calm", ("😐", "calm")},
+        {"Thoughtful", ("🤔", "thoughtful")},
+        {"Curious", ("🧐", "curious")},
+        {"Nostalgic", ("🕰️", "nostalgic")},
+        {"Bored", ("😑", "bored")}
+    };
+
+    private readonly Dictionary<string, (string Emoji, string ColorClass)> NegativeMoods = new()
+    {
+        {"Sad", ("😢", "sad")},
+        {"Angry", ("😡", "angry")},
+        {"Stressed", ("😖", "stressed")},
+        {"Lonely", ("😔", "lonely")},
+        {"Anxious", ("😰", "anxious")}
+    };
+
+    private Dictionary<string, (string Emoji, string ColorClass)> AllMoods =>
+        PositiveMoods.Concat(NeutralMoods).Concat(NegativeMoods)
+                     .ToDictionary(x => x.Key, x => x.Value);
+
+    private readonly List<string> PredefinedTags = new()
+    {
+        "Work", "Career", "Studies", "Family", "Friends", "Relationships",
+        "Health", "Fitness", "Personal Growth", "Self-care", "Hobbies",
+        "Travel", "Nature", "Finance", "Spirituality", "Exercise",
+        "Reading", "Writing", "Cooking", "Meditation", "Yoga",
+        "Music", "Shopping", "Parenting", "Projects", "Planning", "Reflection"
+    };
+}
