@@ -1,0 +1,118 @@
+@page "/register"
+@inject NavigationManager Nav
+
+<div class="login-container">
+
+    <!-- Header -->
+    <div class="journal-header">
+        <h1>Your Journal Begins</h1>
+        <p>Create a space for your thoughts</p>
+    </div>
+
+    <!-- Card -->
+    <div class="login-card">
+        <h2>Create Account</h2>
+        <p class="subtitle">Begin your personal sanctuary</p>
+
+        <form class="login-form" @onsubmit="HandleSubmit" novalidate>
+
+            <!-- Username -->
+            <div class="input-group">
+                <span class="material-icons">person</span>
+                <input type="text"
+                       placeholder="Username"
+                       @bind="registerModel.Username" />
+            </div>
+
+            <!-- Email -->
+            <div class="input-group">
+                <span class="material-icons">email</span>
+                <input type="email"
+                       placeholder="Email"
+                       @bind="registerModel.Email" />
+            </div>
+
+            <!-- Password -->
+            <div class="input-group">
+                <span class="material-icons">lock</span>
+                <input type="@PasswordInputType"
+                       placeholder="Password"
+                       @bind="registerModel.Password" />
+
+                <button type="button"
+                        class="eye-btn"
+                        @onclick="TogglePassword">
+                    <span class="material-icons">
+                        @(showPassword ? "visibility_off" : "visibility")
+                    </span>
+                </button>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="input-group">
+                <span class="material-icons">lock</span>
+                <input type="@PasswordInputType"
+                       placeholder="Confirm Password"
+                       @bind="registerModel.ConfirmPassword" />
+            </div>
+
+            <!-- Button -->
+            <button type="submit" class="login-btn">
+                Register
+            </button>
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="message">@message</div>
+            }
+        </form>
+    </div>
+
+</div>
+
+@code {
+    private RegisterModel registerModel = new();
+    private bool showPassword;
+    private string? message;
+
+    private string PasswordInputType => showPassword ? "text" : "password";
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(registerModel.Username) ||
+            string.IsNullOrWhiteSpace(registerModel.Email) ||
+            string.IsNullOrWhiteSpace(registerModel.Password) ||
+            string.IsNullOrWhiteSpace(registerModel.ConfirmPassword))
+        {
+            message = "Please fill in all fields.";
+            return;
+        }
+
+        if (registerModel.Password != registerModel.ConfirmPassword)
+        {
+            message = "Passwords do not match.";
+            return;
+        }
+
+        // Dummy success (UI only)
+        message = "Account created successfully. Please login ✨";
+
+        // Small delay so user sees the success message
+        await Task.Delay(1200);
+
+        Nav.NavigateTo("/login");
+    }
+
+    class RegisterModel
+    {
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

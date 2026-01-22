@@ -1,4 +1,6 @@
 @page "/create"
+@inject IJSRuntime JS
+@inject JournalApp.Data.AppDbContext Db
 
 <div class="page-bg">
     <div class="journal-card">
@@ -79,7 +81,7 @@
                 </div>
             }
 
-            @if (PrimaryMood == null)
+            @if (PrimaryMood == null && ShowValidation)
             {
                 <p class="validation-text">Primary mood is required.</p>
             }
@@ -122,11 +124,11 @@
             }
         </div>
 
-        
+        <!-- TAGS -->
         <div class="mood-group">
             <p class="section-label group-label"
                @onclick="() => ShowTags = !ShowTags">
-                Tags 
+                Tags
                 <span class="dropdown-icon">
                     @(ShowTags ? "▲" : "▼")
                 </span>
@@ -173,12 +175,9 @@
                 Write your Journal
             </p>
 
-            <textarea class="input content-input"
-                      rows="14"
-                      placeholder="Write your thoughts here…"
-
-                      @bind="Content">
-            </textarea>
+            <div class="editor-container">
+                <div id="editor"></div>
+            </div>
         </div>
 
         <!-- SAVE -->
@@ -192,23 +191,82 @@
 
 @code {
 
-    
-    private bool ShowPrimaryMoods = false;
-    private bool ShowSecondaryMoods = false;
-    private bool ShowTags = false;
-    private bool ShowValidation = false;
+    private bool ShowPrimaryMoods;
+    private bool ShowSecondaryMoods;
+    private bool ShowTags;
+    private bool ShowValidation;
 
-    
     private DateTime CreatedAt = DateTime.Now;
     private DateTime UpdatedAt = DateTime.Now;
 
-    
     private string EntryTitle = string.Empty;
     private string Content = string.Empty;
 
-    
     private string? PrimaryMood;
     private List<string> SecondaryMoods = new();
+    private List<string> SelectedTags = new();
+    private string CustomTag = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("quillEditor.initialize", "editor");
+        }
+    }
+
+    private async Task SaveEntry()
+    {
+        ShowValidation = true;
+
+        if (string.IsNullOrWhiteSpace(EntryTitle) || PrimaryMood == null)
+            return;
+
+        Content = await JS.InvokeAsync<string>("quillEditor.getHtml");
+
+        var entry = new JournalApp.Models.JournalEntry
+        {
+            Title = EntryTitle,
+            Content = Content,
+            PrimaryMood = PrimaryMood,
+            SecondaryMoods = string.Join(",", SecondaryMoods),
+            Tags = string.Join(",", SelectedTags),
+            CreatedAt = CreatedAt,
+            UpdatedAt = DateTime.Now
+        };
+
+        Db.JournalEntries.Add(entry);
+        await Db.SaveChangesAsync();
+
+        Console.WriteLine("Journal Entry saved to SQLite");
+    }
+
+    private void SelectPrimaryMood(string mood) => PrimaryMood = mood;
+
+    private void ToggleSecondaryMood(string mood)
+    {
+        if (SecondaryMoods.Contains(mood))
+            SecondaryMoods.Remove(mood);
+        else if (SecondaryMoods.Count < 2)
+            SecondaryMoods.Add(mood);
+    }
+
+    private void ToggleTag(string tag)
+    {
+        if (SelectedTags.Contains(tag))
+            SelectedTags.Remove(tag);
+        else
+            SelectedTags.Add(tag);
+    }
+
+    private void AddCustomTag()
+    {
+        if (!string.IsNullOrWhiteSpace(CustomTag))
+        {
+            SelectedTags.Add(CustomTag.Trim());
+            CustomTag = string.Empty;
+        }
+    }
 
     private readonly Dictionary<string, (string Emoji, string ColorClass)> PositiveMoods = new()
     {
@@ -241,7 +299,6 @@
         PositiveMoods.Concat(NeutralMoods).Concat(NegativeMoods)
                      .ToDictionary(x => x.Key, x => x.Value);
 
-    
     private readonly List<string> PredefinedTags = new()
     {
         "Work", "Career", "Studies", "Family", "Friends", "Relationships",
@@ -250,51 +307,4 @@
         "Reading", "Writing", "Cooking", "Meditation", "Yoga",
         "Music", "Shopping", "Parenting", "Projects", "Planning", "Reflection"
     };
-
-    private List<string> SelectedTags = new();
-    private string CustomTag = string.Empty;
-
-    
-    private void SelectPrimaryMood(string mood)
-    {
-        PrimaryMood = mood;
-    }
-
-    private void ToggleSecondaryMood(string mood)
-    {
-        if (SecondaryMoods.Contains(mood))
-            SecondaryMoods.Remove(mood);
-        else if (SecondaryMoods.Count < 2)
-            SecondaryMoods.Add(mood);
-    }
-
-    private void ToggleTag(string tag)
-    {
-        if (SelectedTags.Contains(tag))
-            SelectedTags.Remove(tag);
-        else
-            SelectedTags.Add(tag);
-    }
-
-    private void AddCustomTag()
-    {
-        if (!string.IsNullOrWhiteSpace(CustomTag))
-        {
-            SelectedTags.Add(CustomTag.Trim());
-            CustomTag = string.Empty;
-        }
-    }
-
-    private void SaveEntry()
-    {
-        ShowValidation = true;
-
-        if (string.IsNullOrWhiteSpace(EntryTitle) || PrimaryMood == null)
-        {
-            return; // stop save, validation fails
-        }
-
-        UpdatedAt = DateTime.Now;
-        Console.WriteLine("Journal Entry Saved");
-    }
 }
