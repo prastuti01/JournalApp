@@ -1,3 +1,174 @@
 @page "/calendar"
+@using JournalApp.Data
+@using JournalApp.Models
+@inject AppDbContext Db
+@inject NavigationManager Nav
+@using Microsoft.EntityFrameworkCore
 
-<h3>Calendar View</h3>
+<div class="calendar-container">
+    <h2 class="page-title">📅 Journal Calendar</h2>
+
+    <!-- Month Navigation -->
+    <div class="calendar-header">
+        <button class="nav-btn" @onclick="PrevMonth">⬅</button>
+        <h3 class="month-title">@CurrentMonth.ToString("MMMM yyyy")</h3>
+        <button class="nav-btn" @onclick="NextMonth">➡</button>
+    </div>
+
+    <!-- Week Days -->
+    <div class="calendar-grid header">
+        @foreach (var day in WeekDays)
+        {
+            <div class="weekday">@day</div>
+        }
+    </div>
+
+    <!-- Calendar Days -->
+    <div class="calendar-grid">
+        @foreach (var day in CalendarDays)
+        {
+            <div class="calendar-cell @(day.IsCurrentMonth ? "" : "muted") @(day.IsToday ? "today" : "") @(day.HasEntry ? "has-entry" : "no-entry")"
+                 @onclick="() => OpenDay(day.Date)">
+
+                <span class="date-number">@day.Date.Day</span>
+
+                @if (day.Entry != null)
+                {
+                    <div class="entry-indicator">
+                        🔥
+                    </div>
+
+                    <div class="entry-preview">
+                        <strong>@day.Entry.Title</strong>
+                        <p>@GetPreview(day.Entry.Content)</p>
+
+                        <div class="preview-mood">
+                            @{
+                                var moodInfo = AllMoodDefinitions.GetValueOrDefault(
+                                    day.Entry.PrimaryMood ?? "",
+                                    ("🙂", "neutral"));
+                            }
+                            <span class="@moodInfo.Item2">
+                                @moodInfo.Item1 @day.Entry.PrimaryMood
+                            </span>
+                        </div>
+                    </div>
+                }
+                else if (day.IsToday)
+                {
+                    <div class="today-indicator">
+                        ✨ Today
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+
+    private DateTime CurrentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private List<CalendarDay> CalendarDays = new();
+
+    private readonly string[] WeekDays =
+        { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCalendar();
+    }
+
+    private async Task LoadCalendar()
+    {
+        CalendarDays.Clear();
+
+        var firstDayOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
+        var startDate = firstDayOfMonth.AddDays(-(int)firstDayOfMonth.DayOfWeek);
+        var endDate = startDate.AddDays(42);
+
+        var entries = await Db.JournalEntries
+            .Where(e => e.CreatedAt.Date >= startDate && e.CreatedAt.Date < endDate)
+            .ToListAsync();
+
+        for (var date = startDate; date < endDate; date = date.AddDays(1))
+        {
+            var entry = entries.FirstOrDefault(e => e.CreatedAt.Date == date.Date);
+            
+            CalendarDays.Add(new CalendarDay
+            {
+                Date = date,
+                IsCurrentMonth = date.Month == CurrentMonth.Month,
+                IsToday = date.Date == DateTime.Today,
+                Entry = entry,
+                HasEntry = entry != null
+            });
+        }
+    }
+
+    private async Task PrevMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(-1);
+        await LoadCalendar();
+    }
+
+    private async Task NextMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(1);
+        await LoadCalendar();
+    }
+
+    private void OpenDay(DateTime date)
+    {
+        var calendarDay = CalendarDays.FirstOrDefault(d => d.Date.Date == date.Date);
+        
+        if (calendarDay == null) return;
+
+        // If entry exists, navigate to edit page
+        if (calendarDay.HasEntry && calendarDay.Entry != null)
+        {
+            Nav.NavigateTo($"/edit/{calendarDay.Entry.Id}");
+        }
+        // Only allow creating new entry for TODAY
+        else if (calendarDay.IsToday)
+        {
+            Nav.NavigateTo("/create");
+        }
+        // For past/future dates without entries, do nothing (or show a message)
+        // Optional: You could show a toast/alert here saying "No entry for this date"
+    }
+
+    private static string GetPreview(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return "";
+        var text = System.Text.RegularExpressions.Regex.Replace(html, "<.*?>", " ");
+        return text.Length > 80 ? text[..80] + "..." : text;
+    }
+
+    private class CalendarDay
+    {
+        public DateTime Date { get; set; }
+        public bool IsCurrentMonth { get; set; }
+        public bool IsToday { get; set; }
+        public bool HasEntry { get; set; }
+        public JournalEntry? Entry { get; set; }
+    }
+
+    private readonly Dictionary<string, (string Emoji, string ColorClass)> AllMoodDefinitions = new()
+    {
+        { "Happy", ("😊", "happy") },
+        { "Excited", ("🤩", "excited") },
+        { "Relaxed", ("😌", "relaxed") },
+        { "Grateful", ("🙏", "grateful") },
+        { "Confident", ("😎", "confident") },
+        { "Calm", ("😐", "calm") },
+        { "Thoughtful", ("🤔", "thoughtful") },
+        { "Curious", ("🧐", "curious") },
+        { "Nostalgic", ("🕰️", "nostalgic") },
+        { "Bored", ("😑", "bored") },
+        { "Sad", ("😢", "sad") },
+        { "Angry", ("😡", "angry") },
+        { "Stressed", ("😖", "stressed") },
+        { "Lonely", ("😔", "lonely") },
+        { "Anxious", ("😰", "anxious") }
+    };
+}

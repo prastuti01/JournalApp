@@ -1,46 +1,51 @@
 @page "/register"
-@inject NavigationManager Nav
+@using System.ComponentModel.DataAnnotations
+@inject JournalApp.Services.AuthState AuthState
+@inject NavigationManager NavigationManager
 
 <div class="login-container">
-
-    <!-- Header -->
     <div class="journal-header">
         <h1>Your Journal Begins</h1>
-        <p>Create a space for your thoughts</p>
+        <p>Create a private space for your thoughts</p>
     </div>
 
-    <!-- Card -->
     <div class="login-card">
         <h2>Create Account</h2>
-        <p class="subtitle">Begin your personal sanctuary</p>
+        <p class="subtitle">Start your personal sanctuary today</p>
 
-        <form class="login-form" @onsubmit="HandleSubmit" novalidate>
+        <EditForm Model="registerModel" OnValidSubmit="HandleRegister" FormName="registerForm">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
 
             <!-- Username -->
-            <div class="input-group">
-                <span class="material-icons">person</span>
-                <input type="text"
-                       placeholder="Username"
-                       @bind="registerModel.Username" />
+            <div class="input-group mb-3">
+                <span class="input-icon material-icons">person</span>
+                <InputText @bind-Value="registerModel.Username"
+                           class="form-control"
+                           placeholder="Username"
+                           required />
             </div>
 
             <!-- Email -->
-            <div class="input-group">
-                <span class="material-icons">email</span>
-                <input type="email"
-                       placeholder="Email"
-                       @bind="registerModel.Email" />
+            <div class="input-group mb-3">
+                <span class="input-icon material-icons">email</span>
+                <InputText type="email"
+                           @bind-Value="registerModel.Email"
+                           class="form-control"
+                           placeholder="Email"
+                           required />
             </div>
 
             <!-- Password -->
-            <div class="input-group">
-                <span class="material-icons">lock</span>
-                <input type="@PasswordInputType"
-                       placeholder="Password"
-                       @bind="registerModel.Password" />
-
+            <div class="input-group mb-3 position-relative">
+                <span class="input-icon material-icons">lock</span>
+                <InputText type="@(showPassword ? "text" : "password")"
+                           @bind-Value="registerModel.Password"
+                           class="form-control"
+                           placeholder="Password"
+                           required />
                 <button type="button"
-                        class="eye-btn"
+                        class="eye-btn position-absolute end-0 top-50 translate-middle-y me-3"
                         @onclick="TogglePassword">
                     <span class="material-icons">
                         @(showPassword ? "visibility_off" : "visibility")
@@ -49,70 +54,80 @@
             </div>
 
             <!-- Confirm Password -->
-            <div class="input-group">
-                <span class="material-icons">lock</span>
-                <input type="@PasswordInputType"
-                       placeholder="Confirm Password"
-                       @bind="registerModel.ConfirmPassword" />
+            <div class="input-group mb-4">
+                <span class="input-icon material-icons">lock</span>
+                <InputText type="@(showPassword ? "text" : "password")"
+                           @bind-Value="registerModel.ConfirmPassword"
+                           class="form-control"
+                           placeholder="Confirm Password"
+                           required />
             </div>
 
-            <!-- Button -->
-            <button type="submit" class="login-btn">
+            <button type="submit" class="login-btn w-100">
                 Register
             </button>
 
             @if (!string.IsNullOrEmpty(message))
             {
-                <div class="message">@message</div>
+                <div class="alert mt-3 @(isError ? "alert-danger" : "alert-success")">
+                    @message
+                </div>
             }
-        </form>
-    </div>
+        </EditForm>
 
+        <div class="text-center mt-4">
+            <p>Already have an account?
+                <NavLink href="login" class="text-primary fw-bold">Login here</NavLink>
+            </p>
+        </div>
+    </div>
 </div>
 
 @code {
     private RegisterModel registerModel = new();
-    private bool showPassword;
+    private bool showPassword = false;
     private string? message;
-
-    private string PasswordInputType => showPassword ? "text" : "password";
+    private bool isError = false;
 
     private void TogglePassword()
     {
         showPassword = !showPassword;
     }
 
-    private async Task HandleSubmit()
+    private async Task HandleRegister()
     {
-        if (string.IsNullOrWhiteSpace(registerModel.Username) ||
-            string.IsNullOrWhiteSpace(registerModel.Email) ||
-            string.IsNullOrWhiteSpace(registerModel.Password) ||
-            string.IsNullOrWhiteSpace(registerModel.ConfirmPassword))
-        {
-            message = "Please fill in all fields.";
-            return;
-        }
+        message = null;
+        isError = false;
 
         if (registerModel.Password != registerModel.ConfirmPassword)
         {
             message = "Passwords do not match.";
+            isError = true;
             return;
         }
 
-        // Dummy success (UI only)
-        message = "Account created successfully. Please login ✨";
-
-        // Small delay so user sees the success message
-        await Task.Delay(1200);
-
-        Nav.NavigateTo("/login");
+        // TODO: Replace with real registration logic
+        message = "Account created successfully! Redirecting to login...";
+        isError = false;
+        await Task.Delay(1400);
+        NavigationManager.NavigateTo("/login");
     }
 
-    class RegisterModel
+    public class RegisterModel
     {
-        public string Username { get; set; } = "";
-        public string Email { get; set; } = "";
-        public string Password { get; set; } = "";
-        public string ConfirmPassword { get; set; } = "";
+        [Required(ErrorMessage = "Username is required")]
+        [MinLength(3, ErrorMessage = "Username must be at least 3 characters")]
+        public string? Username { get; set; }
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Password is required")]
+        [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
+        public string? Password { get; set; }
+
+        [Required(ErrorMessage = "Please confirm your password")]
+        public string? ConfirmPassword { get; set; }
     }
 }

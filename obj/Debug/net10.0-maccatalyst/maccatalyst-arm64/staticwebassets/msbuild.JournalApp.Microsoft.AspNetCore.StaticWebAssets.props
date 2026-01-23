@@ -32,12 +32,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>v3v9cfufp8</Fingerprint>
-      <Integrity>RTIjCNpsTTKiuJ8zUmiO7rW2DkBVJxdugf0hMKakK/c=</Integrity>
+      <Fingerprint>xfkckbctdj</Fingerprint>
+      <Integrity>g23WmH3vI5WAb7bkOgx3MGuAMCv9vDLzUgU1a7BGQtE=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>1346</FileLength>
-      <LastWriteTime>Tue, 13 Jan 2026 11:09:07 GMT</LastWriteTime>
+      <FileLength>1347</FileLength>
+      <LastWriteTime>Fri, 23 Jan 2026 02:13:26 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\index.html'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalApp.styles.css'))">
@@ -52,12 +52,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>v0kseyeuy3</Fingerprint>
-      <Integrity>X0rxEqU575MtuJ1B6hDk4Z10FzSA9vqQ5mzVCTgNwYg=</Integrity>
+      <Fingerprint>2fmou1ix6m</Fingerprint>
+      <Integrity>fmkwX6tGjr9BlnsaXUad0jhq5MED0wHPJtb++sTvvoE=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>61393</FileLength>
-      <LastWriteTime>Thu, 22 Jan 2026 08:38:06 GMT</LastWriteTime>
+      <FileLength>68391</FileLength>
+      <LastWriteTime>Fri, 23 Jan 2026 02:44:21 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\JournalApp.styles.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\quill-editor.js'))">

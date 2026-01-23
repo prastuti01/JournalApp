@@ -14,7 +14,6 @@
     padding: 28px;
     border-radius: 20px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-    
 }
 
 .page-title[b-epumip8gix] {
@@ -60,6 +59,27 @@
     margin-top: 22px;
     font-weight: 600;
     color: #374151;
+}
+
+/* Collapsible group label */
+.group-label[b-epumip8gix] {
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    transition: color 0.2s ease;
+}
+
+.group-label:hover[b-epumip8gix] {
+    color: #6d28d9;
+}
+
+.dropdown-icon[b-epumip8gix] {
+    font-size: 0.9rem;
+    color: #9ca3af;
+    transition: transform 0.2s ease;
 }
 
 /* Required indicator */
@@ -262,4 +282,90 @@
 .save-btn:disabled[b-epumip8gix] {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* ====================================== */
+/* NEW: Loading, Info, and Error States */
+/* ====================================== */
+
+.loading-container[b-epumip8gix] {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.loading-container p[b-epumip8gix] {
+    font-size: 1.2rem;
+    color: #6b7280;
+    animation: pulse-b-epumip8gix 1.5s ease-in-out infinite;
+}
+
+.info-container[b-epumip8gix] {
+    text-align: center;
+    padding: 2rem;
+}
+
+.info-container h3[b-epumip8gix] {
+    font-size: 1.8rem;
+    color: #6d28d9;
+    margin-bottom: 1rem;
+}
+
+.info-container p[b-epumip8gix] {
+    font-size: 1.05rem;
+    color: #6b7280;
+    margin: 0.5rem 0;
+}
+
+.button-group[b-epumip8gix] {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    justify-content: center;
+}
+
+.button-group button[b-epumip8gix] {
+    flex: 1;
+    max-width: 250px;
+}
+
+.button-group .save-btn[b-epumip8gix] {
+    margin-top: 0;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+}
+
+.cancel-btn[b-epumip8gix] {
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f3f4f6;
+    color: #374151;
+    transition: all 0.2s ease;
+}
+
+.cancel-btn:hover[b-epumip8gix] {
+    background: #e5e7eb;
+}
+
+@keyframes pulse-b-epumip8gix {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .button-group[b-epumip8gix] {
+        flex-direction: column;
+    }
+
+    .button-group button[b-epumip8gix] {
+        width: 100%;
+        max-width: 100%;
+    }
 }

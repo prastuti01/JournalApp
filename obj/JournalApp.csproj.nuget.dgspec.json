@@ -100,9 +100,25 @@
               "target": "Package",
               "version": "[8.15.0, )"
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
+            },
             "TinyMCE.Blazor": {
               "target": "Package",
               "version": "[2.2.1, )"
+            },
+            "iTextSharp.LGPLv2.Core": {
+              "target": "Package",
+              "version": "[3.7.12, )"
+            },
+            "itext7": {
+              "target": "Package",
+              "version": "[9.5.0, )"
+            },
+            "itext7.bouncy-castle-adapter": {
+              "target": "Package",
+              "version": "[9.5.0, )"
             }
           },
           "imports": [
@@ -176,9 +192,25 @@
               "target": "Package",
               "version": "[8.15.0, )"
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
+            },
             "TinyMCE.Blazor": {
               "target": "Package",
               "version": "[2.2.1, )"
+            },
+            "iTextSharp.LGPLv2.Core": {
+              "target": "Package",
+              "version": "[3.7.12, )"
+            },
+            "itext7": {
+              "target": "Package",
+              "version": "[9.5.0, )"
+            },
+            "itext7.bouncy-castle-adapter": {
+              "target": "Package",
+              "version": "[9.5.0, )"
             }
           },
           "imports": [
@@ -526,9 +558,25 @@
               "target": "Package",
               "version": "[8.15.0, )"
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
+            },
             "TinyMCE.Blazor": {
               "target": "Package",
               "version": "[2.2.1, )"
+            },
+            "iTextSharp.LGPLv2.Core": {
+              "target": "Package",
+              "version": "[3.7.12, )"
+            },
+            "itext7": {
+              "target": "Package",
+              "version": "[9.5.0, )"
+            },
+            "itext7.bouncy-castle-adapter": {
+              "target": "Package",
+              "version": "[9.5.0, )"
             }
           },
           "imports": [

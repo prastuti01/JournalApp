@@ -1,0 +1,194 @@
+.calendar-container {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.month-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #6d28d9;
+}
+
+.nav-btn {
+    background: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.8rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.calendar-grid.header {
+    margin-bottom: 0.5rem;
+}
+
+.weekday {
+    text-align: center;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.calendar-cell {
+    background: white;
+    border-radius: 16px;
+    padding: 0.6rem;
+    min-height: 110px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    transition: transform 0.2s ease;
+}
+
+/* Entry exists - clickable */
+.calendar-cell.has-entry {
+    cursor: pointer;
+}
+
+.calendar-cell.has-entry:hover {
+    transform: translateY(-4px);
+}
+
+/* No entry and not today - not clickable */
+.calendar-cell.no-entry:not(.today) {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.calendar-cell.no-entry:not(.today):hover {
+    transform: none;
+}
+
+/* Today's date - special styling */
+.calendar-cell.today {
+    border: 3px solid #6d28d9;
+    background: linear-gradient(135deg, #ffffff, #f3e8ff);
+    cursor: pointer;
+}
+
+.calendar-cell.today:hover {
+    transform: translateY(-4px);
+}
+
+.calendar-cell.muted {
+    opacity: 0.4;
+}
+
+.date-number {
+    font-weight: 700;
+    color: #6d28d9;
+}
+
+.calendar-cell.today .date-number {
+    color: #7c3aed;
+    font-size: 1.1rem;
+}
+
+.entry-indicator {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 1.2rem;
+}
+
+.today-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #7c3aed;
+    background: rgba(124, 58, 237, 0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+}
+
+.entry-preview {
+    display: none;
+    position: absolute;
+    inset: auto 0 0 0;
+    background: white;
+    border-radius: 12px;
+    padding: 0.6rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 10;
+}
+
+.calendar-cell:hover .entry-preview {
+    display: block;
+}
+
+.entry-preview strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: #6d28d9;
+}
+
+.entry-preview p {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin: 0.3rem 0;
+}
+
+.preview-mood {
+    margin-top: 0.5rem;
+}
+
+.preview-mood span {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Mood Colors */
+.happy { color: #eab308; }
+.excited { color: #f59e0b; }
+.relaxed { color: #3b82f6; }
+.grateful { color: #22c55e; }
+.confident { color: #10b981; }
+.calm { color: #60a5fa; }
+.thoughtful { color: #6366f1; }
+.curious { color: #818cf8; }
+.nostalgic { color: #f59e0b; }
+.bored { color: #9ca3af; }
+.sad { color: #ef4444; }
+.angry { color: #dc2626; }
+.stressed { color: #f97316; }
+.lonely { color: #fb7185; }
+.anxious { color: #fb923c; }
+
+@media (max-width: 768px) {
+    .calendar-cell {
+        min-height: 90px;
+    }
+
+    .today-indicator {
+        font-size: 0.65rem;
+        padding: 0.15rem 0.4rem;
+    }
+}

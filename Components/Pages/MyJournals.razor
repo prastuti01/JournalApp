@@ -1,13 +1,15 @@
-@page "/timeline"
+@page "/myJournals"
 @using JournalApp.Data
 @using JournalApp.Models
 @inject AppDbContext Db
 @inject NavigationManager Nav
 @using Microsoft.EntityFrameworkCore
 @using System.Threading.Tasks
+@using JournalApp.Services
+@inject PdfExportService PdfService
 
 <div class="timeline-container">
-    <h2 class="page-title">📔 My Journal</h2>
+    <h2 class="page-title">📔 My Journals</h2>
 
     <!-- Search & Filter -->
     <div class="search-filter">
@@ -19,11 +21,11 @@
         <label>Filter by date range:</label>
         <div class="date-inputs">
             <input type="date" 
-                   value="@(startDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" 
+                   value="@(startDate?.ToString("yyyy-MM-dd"))" 
                    @onchange="OnStartDateChanged" />
             <span>to</span>
             <input type="date" 
-                   value="@(endDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" 
+                   value="@(endDate?.ToString("yyyy-MM-dd"))" 
                    @onchange="OnEndDateChanged" />
             @if (startDate.HasValue || endDate.HasValue)
             {
@@ -57,6 +59,33 @@
                 }
             </div>
             <button @onclick="ClearMoods" class="btn-clear">Clear moods</button>
+        }
+
+        @* PDF EXPORT ALL ENTRIES *@
+        @if (allEntries.Any())
+        {
+            <div class="export-section-standalone">
+                <button @onclick="ExportAllToPdf" class="btn-export" disabled="@isExporting">
+                    @if (isExporting)
+                    {
+                        <span>⏳ Generating PDF...</span>
+                    }
+                    else
+                    {
+                        <span>📥 Export All to PDF (@allEntries.Count @(allEntries.Count == 1 ? "entry" : "entries"))</span>
+                    }
+                </button>
+                <p class="export-hint">
+                    @if (startDate.HasValue || endDate.HasValue || selectedMoods.Any() || !string.IsNullOrWhiteSpace(searchText))
+                    {
+                        <span>Export will include all filtered entries</span>
+                    }
+                    else
+                    {
+                        <span>Export all journal entries</span>
+                    }
+                </p>
+            </div>
         }
     </div>
 
@@ -104,10 +133,13 @@
                     }
 
                     <div class="entry-actions">
+                        <button class="icon-btn pdf" @onclick="() => ExportSingleToPdf(entry)" title="Download as PDF">
+                            📥
+                        </button>
                         <button class="icon-btn edit" @onclick="() => EditEntry(entry.Id)" title="Edit entry">
                             ✏️
                         </button>
-                        <button class="icon-btn delete" @onclick="() => DeleteEntry(entry.Id)" title="Delete entry">
+                        <button class="icon-btn delete" @onclick="() => ConfirmDelete(entry.Id)" title="Delete entry">
                             🗑
                         </button>
                     </div>
@@ -122,6 +154,22 @@
         <span>Page @_page of @totalPages</span>
         <button disabled="@(_page == totalPages)" @onclick="NextPage">Next ➡</button>
     </div>
+
+    <!-- Delete Confirmation Modal -->
+    @if (showDeleteConfirm)
+    {
+        <div class="modal-overlay" @onclick="CancelDelete">
+            <div class="modal-content" @onclick:stopPropagation="true">
+                <h3>⚠️ Confirm Delete</h3>
+                <p>Are you sure you want to delete this journal entry?</p>
+                <p class="warning-text">This action cannot be undone.</p>
+                <div class="modal-actions">
+                    <button class="delete-btn" @onclick="DeleteEntry">Delete</button>
+                    <button class="cancel-btn" @onclick="CancelDelete">Cancel</button>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -135,13 +183,13 @@
     private const int PageSize = 5;
     private int totalPages = 1;
     private CancellationTokenSource? _debounceCts;
+    
+    private bool showDeleteConfirm = false;
+    private int? entryToDelete = null;
+    private bool isExporting = false;
 
     protected override async Task OnInitializedAsync()
     {
-        // Set default date range to today on first load
-        if (!startDate.HasValue) startDate = DateTime.Today;
-        if (!endDate.HasValue)   endDate   = DateTime.Today;
-
         await LoadEntries();
     }
 
@@ -158,7 +206,7 @@
                 EF.Functions.Like((e.Content ?? "").ToLower(), $"%{lower}%"));
         }
 
-        // Date range (now defaults to today → today)
+        // Date range
         if (startDate.HasValue)
             query = query.Where(e => e.CreatedAt >= startDate.Value.Date);
         if (endDate.HasValue)
@@ -186,6 +234,108 @@
             .ToList();
 
         StateHasChanged();
+    }
+
+    // Export ALL filtered entries to PDF
+    private async Task ExportAllToPdf()
+    {
+        if (isExporting) return;
+        
+        try
+        {
+            isExporting = true;
+            StateHasChanged();
+
+            var pdfBytes = PdfService.GenerateJournalPdf(
+                allEntries,
+                startDate,
+                endDate,
+                selectedMoods.ToList()
+            );
+
+            var fileName = $"Journal_Export_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await SaveAndOpenPdf(pdfBytes, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"PDF Export Error: {ex.Message}");
+        }
+        finally
+        {
+            isExporting = false;
+            StateHasChanged();
+        }
+    }
+
+    // Export SINGLE entry to PDF
+    private async Task ExportSingleToPdf(JournalEntry entry)
+    {
+        try
+        {
+            var singleEntryList = new List<JournalEntry> { entry };
+            
+            var pdfBytes = PdfService.GenerateJournalPdf(
+                singleEntryList,
+                null,
+                null,
+                new List<string>()
+            );
+
+            var safeTitle = entry.Title?.Replace(" ", "_") ?? "Journal_Entry";
+            var fileName = $"{safeTitle}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            await SaveAndOpenPdf(pdfBytes, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Single PDF Export Error: {ex.Message}");
+        }
+    }
+
+    private async Task SaveAndOpenPdf(byte[] pdfBytes, string fileName)
+    {
+        try
+        {
+            // Create a temporary file first
+            var tempPath = Path.Combine(Path.GetTempPath(), fileName);
+            await File.WriteAllBytesAsync(tempPath, pdfBytes);
+
+            // Use MAUI's Share API to let user save/share the PDF
+            await Microsoft.Maui.ApplicationModel.DataTransfer.Share.Default.RequestAsync(
+                new Microsoft.Maui.ApplicationModel.DataTransfer.ShareFileRequest
+                {
+                    Title = "Save Journal PDF",
+                    File = new Microsoft.Maui.ApplicationModel.DataTransfer.ShareFile(tempPath)
+                }
+            );
+
+            Console.WriteLine($"✅ PDF ready to save: {fileName}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error with PDF: {ex.Message}");
+            
+            // Fallback: Save to Documents folder
+            try
+            {
+                var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                var filePath = Path.Combine(documentsPath, fileName);
+                await File.WriteAllBytesAsync(filePath, pdfBytes);
+                
+                Console.WriteLine($"✅ PDF saved to Documents: {filePath}");
+                
+                // Try to open it
+                await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(
+                    new Microsoft.Maui.ApplicationModel.OpenFileRequest
+                    {
+                        File = new Microsoft.Maui.Storage.ReadOnlyFile(filePath)
+                    }
+                );
+            }
+            catch (Exception fallbackEx)
+            {
+                Console.WriteLine($"Fallback save failed: {fallbackEx.Message}");
+            }
+        }
     }
 
     private async Task OnSearchInput(ChangeEventArgs e)
@@ -249,8 +399,8 @@
 
     private async Task ClearDateFilter()
     {
-        startDate = DateTime.Today;
-        endDate   = DateTime.Today;
+        startDate = null;
+        endDate = null;
         _page = 1;
         await LoadEntries();
     }
@@ -275,15 +425,33 @@
 
     private void EditEntry(int id) => Nav.NavigateTo($"/edit/{id}");
 
-    private async Task DeleteEntry(int id)
+    private void ConfirmDelete(int id)
     {
-        var entry = await Db.JournalEntries.FindAsync(id);
-        if (entry != null)
+        entryToDelete = id;
+        showDeleteConfirm = true;
+    }
+
+    private void CancelDelete()
+    {
+        entryToDelete = null;
+        showDeleteConfirm = false;
+    }
+
+    private async Task DeleteEntry()
+    {
+        if (entryToDelete.HasValue)
         {
-            Db.JournalEntries.Remove(entry);
-            await Db.SaveChangesAsync();
-            await LoadEntries();
+            var entry = await Db.JournalEntries.FindAsync(entryToDelete.Value);
+            if (entry != null)
+            {
+                Db.JournalEntries.Remove(entry);
+                await Db.SaveChangesAsync();
+                await LoadEntries();
+            }
         }
+        
+        entryToDelete = null;
+        showDeleteConfirm = false;
     }
 
     private static List<string> GetSecondaryMoods(string? moods) =>

@@ -27,12 +27,13 @@
     text-align: center;
     color: #6b7280;
     margin-bottom: 20px;
+    font-size: 0.95rem;
 }
 
 /* Updated timestamp styling for Edit page */
 .date-text.updated[b-98i2jnlazj] {
     color: #9ca3af;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     margin-top: -0.5rem;
 }
 
@@ -284,6 +285,7 @@
 
 .save-btn:hover:not(:disabled)[b-98i2jnlazj] {
     opacity: 0.9;
+    transform: translateY(-2px);
 }
 
 .save-btn:disabled[b-98i2jnlazj] {
@@ -305,6 +307,7 @@
 .loading-container p[b-98i2jnlazj] {
     font-size: 1.2rem;
     color: #6b7280;
+    animation: pulse-b-98i2jnlazj 1.5s ease-in-out infinite;
 }
 
 .error-container h3[b-98i2jnlazj] {
@@ -342,17 +345,28 @@
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    background: linear-gradient(90deg, #ef4444, #dc2626);
-    color: white;
+    background: #f3f4f6;
+    color: #374151;
     transition: all 0.2s ease;
+    border: 2px solid #e5e7eb;
 }
 
 .cancel-btn:hover[b-98i2jnlazj] {
-    opacity: 0.9;
+    background: #e5e7eb;
+    transform: translateY(-2px);
 }
 
 .cancel-btn:active[b-98i2jnlazj] {
     transform: scale(0.98);
+}
+
+@keyframes pulse-b-98i2jnlazj {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
 }
 
 /* Responsive Design */

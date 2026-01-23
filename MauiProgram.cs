@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using JournalApp.Data;
+using JournalApp.Services;
 
 namespace JournalApp;
 
@@ -7,6 +8,7 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+
         var builder = MauiApp.CreateBuilder();
 
         builder
@@ -18,17 +20,19 @@ public static class MauiProgram
 
         builder.Services.AddMauiBlazorWebView();
 
+        builder.Services.AddSingleton<AuthState>();
+        
+
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();
 #endif
 
-        // Register DbContext (MAUI-friendly)
         builder.Services.AddDbContext<AppDbContext>();
+        builder.Services.AddScoped<PdfExportService>();
 
         var app = builder.Build();
 
-        // Ensure SQLite database is created
         using (var scope = app.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();

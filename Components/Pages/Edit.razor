@@ -17,9 +17,8 @@
         {
             <div class="error-container">
                 <h3>❌ Entry Not Found</h3>
-                <p>The journal entry you're looking for doesn't exist.</p>
-                <button class="save-btn" @onclick="NavigateToTimeline">
-                    ← Back to Timeline
+                <button class="save-btn" @onclick="NavigateToMyJournals">
+                    ← Back to My Journals
                 </button>
             </div>
         }
@@ -29,11 +28,13 @@
             <p class="date-text">
                 Created: @entry.CreatedAt.ToString("dddd, dd MMM yyyy • HH:mm")
             </p>
-            <p class="date-text updated">
-                Last Updated: @entry.UpdatedAt.ToString("dddd, dd MMM yyyy • HH:mm")
-            </p>
+            @if (entry.UpdatedAt != entry.CreatedAt)
+            {
+                <p class="date-text">
+                    Last Updated: @entry.UpdatedAt.ToString("dddd, dd MMM yyyy • HH:mm")
+                </p>
+            }
 
-            <!-- Title -->
             <input class="input title-input"
                    placeholder="Entry title"
                    @bind="EntryTitle" />
@@ -45,7 +46,7 @@
 
             <!-- PRIMARY MOOD -->
             <div class="mood-group">
-                <p class="section-label group-label"
+                <p class="section-label group-label" 
                    @onclick="() => ShowPrimaryMoods = !ShowPrimaryMoods">
                     Primary Mood <span class="required">*</span>
                     <span class="dropdown-icon">
@@ -70,7 +71,7 @@
                             @foreach (var mood in PositiveMoods)
                             {
                                 <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
-                                        @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                        @onclick="() => PrimaryMood = mood.Key">
                                     @mood.Value.Emoji @mood.Key
                                 </button>
                             }
@@ -83,7 +84,7 @@
                             @foreach (var mood in NeutralMoods)
                             {
                                 <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
-                                        @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                        @onclick="() => PrimaryMood = mood.Key">
                                     @mood.Value.Emoji @mood.Key
                                 </button>
                             }
@@ -96,7 +97,7 @@
                             @foreach (var mood in NegativeMoods)
                             {
                                 <button class="mood @(PrimaryMood == mood.Key ? "selected" : "") @mood.Value.ColorClass"
-                                        @onclick="@(() => SelectPrimaryMood(mood.Key))">
+                                        @onclick="() => PrimaryMood = mood.Key">
                                     @mood.Value.Emoji @mood.Key
                                 </button>
                             }
@@ -112,9 +113,9 @@
 
             <!-- SECONDARY MOODS -->
             <div class="mood-group">
-                <p class="section-label group-label"
+                <p class="section-label group-label" 
                    @onclick="() => ShowSecondaryMoods = !ShowSecondaryMoods">
-                    Secondary Moods (Select up to 2)
+                    Secondary Moods (Select any 2)
                     <span class="dropdown-icon">
                         @(ShowSecondaryMoods ? "▲" : "▼")
                     </span>
@@ -139,7 +140,7 @@
                         {
                             <button class="mood @(SecondaryMoods.Contains(mood.Key) ? "selected" : "") @mood.Value.ColorClass"
                                     disabled="@(SecondaryMoods.Count == 2 && !SecondaryMoods.Contains(mood.Key))"
-                                    @onclick="@(() => ToggleSecondaryMood(mood.Key))">
+                                    @onclick="() => ToggleSecondaryMood(mood.Key)">
                                 @mood.Value.Emoji @mood.Key
                             </button>
                         }
@@ -149,7 +150,7 @@
 
             <!-- TAGS -->
             <div class="mood-group">
-                <p class="section-label group-label"
+                <p class="section-label group-label" 
                    @onclick="() => ShowTags = !ShowTags">
                     Tags
                     <span class="dropdown-icon">
@@ -173,7 +174,7 @@
                         @foreach (var tag in PredefinedTags)
                         {
                             <span class="tag @(SelectedTags.Contains(tag) ? "selected" : "")"
-                                  @onclick="@(() => ToggleTag(tag))">
+                                  @onclick="() => ToggleTag(tag)">
                                 @tag
                             </span>
                         }
@@ -192,10 +193,10 @@
                 }
             </div>
 
-            <!-- JOURNAL CONTENT -->
+            <!-- CONTENT -->
             <div class="mood-group">
                 <p class="section-label">
-                    Edit your Journal
+                    Write your Journal
                 </p>
 
                 <div class="editor-container">
@@ -203,16 +204,9 @@
                 </div>
             </div>
 
-            <!-- SAVE & CANCEL BUTTONS -->
             <div class="button-group">
-                <button class="save-btn"
-                        @onclick="UpdateEntry">
-                    💾 Update Entry
-                </button>
-                <button class="cancel-btn"
-                        @onclick="NavigateToTimeline">
-                    ❌ Cancel
-                </button>
+                <button class="save-btn" @onclick="UpdateEntry">💾 Update</button>
+                <button class="cancel-btn" @onclick="NavigateToMyJournals">Cancel</button>
             </div>
         }
 
@@ -220,49 +214,25 @@
 </div>
 
 @code {
-    [Parameter]
-    public int Id { get; set; }
+    [Parameter] public int Id { get; set; }
 
     private JournalApp.Models.JournalEntry? entry;
     private bool isLoading = true;
-
-    private bool ShowPrimaryMoods;
-    private bool ShowSecondaryMoods;
-    private bool ShowTags;
     private bool ShowValidation;
 
-    private string EntryTitle = string.Empty;
-    private string Content = string.Empty;
+    private string EntryTitle = "";
+    private string Content = "";
 
     private string? PrimaryMood;
     private List<string> SecondaryMoods = new();
     private List<string> SelectedTags = new();
     private string CustomTag = string.Empty;
 
-    private bool editorInitialized = false;
+    private bool ShowPrimaryMoods;
+    private bool ShowSecondaryMoods;
+    private bool ShowTags;
 
     protected override async Task OnInitializedAsync()
-    {
-        await LoadEntry();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && entry != null)
-        {
-            await JS.InvokeVoidAsync("quillEditor.initialize", "editor");
-            editorInitialized = true;
-        }
-
-        // Set content after editor is initialized
-        if (editorInitialized && !string.IsNullOrEmpty(Content))
-        {
-            await JS.InvokeVoidAsync("quillEditor.setHtml", Content);
-            Content = ""; // Clear to prevent re-setting
-        }
-    }
-
-    private async Task LoadEntry()
     {
         entry = await Db.JournalEntries.FindAsync(Id);
 
@@ -272,57 +242,49 @@
             Content = entry.Content ?? "";
             PrimaryMood = entry.PrimaryMood;
 
-            // Load secondary moods
-            if (!string.IsNullOrWhiteSpace(entry.SecondaryMoods))
-            {
-                SecondaryMoods = entry.SecondaryMoods
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToList();
-            }
+            SecondaryMoods = string.IsNullOrWhiteSpace(entry.SecondaryMoods)
+                ? new()
+                : entry.SecondaryMoods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
-            // Load tags
-            if (!string.IsNullOrWhiteSpace(entry.Tags))
-            {
-                SelectedTags = entry.Tags
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToList();
-            }
+            SelectedTags = string.IsNullOrWhiteSpace(entry.Tags)
+                ? new()
+                : entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         }
 
         isLoading = false;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && entry != null)
+        {
+            await JS.InvokeVoidAsync("quillEditor.initialize", "editor");
+            await JS.InvokeVoidAsync("quillEditor.setHtml", Content);
+        }
+    }
+
     private async Task UpdateEntry()
     {
+        if (entry == null) return;
+
         ShowValidation = true;
 
-        if (string.IsNullOrWhiteSpace(EntryTitle) || PrimaryMood == null || entry == null)
+        if (string.IsNullOrWhiteSpace(EntryTitle) || PrimaryMood == null)
             return;
 
-        var updatedContent = await JS.InvokeAsync<string>("quillEditor.getHtml");
-
         entry.Title = EntryTitle;
-        entry.Content = updatedContent;
+        entry.Content = await JS.InvokeAsync<string>("quillEditor.getHtml");
         entry.PrimaryMood = PrimaryMood;
         entry.SecondaryMoods = string.Join(",", SecondaryMoods);
         entry.Tags = string.Join(",", SelectedTags);
         entry.UpdatedAt = DateTime.Now;
-
-        Db.JournalEntries.Update(entry);
-        await Db.SaveChangesAsync();
-
-        Console.WriteLine("Journal Entry updated successfully");
         
-        // Navigate back to timeline
-        NavigateToTimeline();
-    }
+        // IMPORTANT: Keep the original CreatedAt date - don't allow changing the date
+        // This ensures one entry per day is maintained
 
-    private void NavigateToTimeline()
-    {
-        Nav.NavigateTo("/timeline");
+        await Db.SaveChangesAsync();
+        Nav.NavigateTo("/myJournals");
     }
-
-    private void SelectPrimaryMood(string mood) => PrimaryMood = mood;
 
     private void ToggleSecondaryMood(string mood)
     {
@@ -344,14 +306,16 @@
     {
         if (!string.IsNullOrWhiteSpace(CustomTag))
         {
-            var trimmedTag = CustomTag.Trim();
-            if (!SelectedTags.Contains(trimmedTag))
+            var trimmed = CustomTag.Trim();
+            if (!SelectedTags.Contains(trimmed))
             {
-                SelectedTags.Add(trimmedTag);
+                SelectedTags.Add(trimmed);
             }
             CustomTag = string.Empty;
         }
     }
+
+    private void NavigateToMyJournals() => Nav.NavigateTo("/myJournals");
 
     private readonly Dictionary<string, (string Emoji, string ColorClass)> PositiveMoods = new()
     {

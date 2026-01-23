@@ -17,6 +17,35 @@
     }
     else
     {
+        <!-- Date Range Filter -->
+        <div class="date-filter-section">
+            <div class="filter-header">
+                <h3>📅 Filter Analytics by Date Range</h3>
+            </div>
+            <div class="filter-controls">
+                <div class="date-input-group">
+                    <label>Start Date:</label>
+                    <input type="date" @bind="filterStartDate" class="date-input" />
+                </div>
+                <div class="date-input-group">
+                    <label>End Date:</label>
+                    <input type="date" @bind="filterEndDate" class="date-input" />
+                </div>
+                <div class="filter-buttons">
+                    <button @onclick="ApplyDateFilter" class="filter-btn primary">Apply Filter</button>
+                    <button @onclick="ClearDateFilter" class="filter-btn secondary">Show All Time</button>
+                </div>
+            </div>
+            @if (filterStartDate.HasValue || filterEndDate.HasValue)
+            {
+                <div class="filter-status">
+                    <span class="filter-badge">
+                        Filtered: @(filterStartDate?.ToString("MMM dd, yyyy") ?? "Start") - @(filterEndDate?.ToString("MMM dd, yyyy") ?? "End")
+                    </span>
+                </div>
+            }
+        </div>
+
         <!-- Streak Stats -->
         <div class="stats-grid">
             <div class="stat-card streak">
@@ -42,29 +71,90 @@
                 <div class="stat-content">
                     <h3>Total Entries</h3>
                     <p class="stat-value">@totalEntries</p>
-                    <span class="stat-label">All time</span>
+                    <span class="stat-label">@(filterStartDate.HasValue || filterEndDate.HasValue ? "In selected range" : "All time")</span>
                 </div>
             </div>
 
             <div class="stat-card missed">
                 <div class="stat-icon">📅</div>
                 <div class="stat-content">
-                    <h3>Days Since Start</h3>
+                    <h3>@(filterStartDate.HasValue || filterEndDate.HasValue ? "Days in Range" : "Days Since Start")</h3>
                     <p class="stat-value">@daysSinceStart</p>
-                    <span class="stat-label">@missedDays days missed</span>
+                    <span class="stat-label">
+                        @missedDays @(missedDays == 1 ? "day" : "days") missed
+                        @if (daysSinceStart > 0)
+                        {
+                            <span> (@((totalEntries * 100.0 / daysSinceStart).ToString("F1"))% completion)</span>
+                        }
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Category Distribution -->
+        <div class="analytics-section">
+            <h3 class="section-title">🎭 Mood Category Distribution</h3>
+            <div class="mood-category-stats">
+                <div class="category-cards">
+                    <div class="category-card positive">
+                        <div class="category-icon">😊</div>
+                        <h4>Positive</h4>
+                        <p class="category-count">@positiveCount entries</p>
+                        <p class="category-percentage">@positivePct.ToString("F1")%</p>
+                    </div>
+                    <div class="category-card neutral">
+                        <div class="category-icon">😐</div>
+                        <h4>Neutral</h4>
+                        <p class="category-count">@neutralCount entries</p>
+                        <p class="category-percentage">@neutralPct.ToString("F1")%</p>
+                    </div>
+                    <div class="category-card negative">
+                        <div class="category-icon">😢</div>
+                        <h4>Negative</h4>
+                        <p class="category-count">@negativeCount entries</p>
+                        <p class="category-percentage">@negativePct.ToString("F1")%</p>
+                    </div>
+                </div>
+                
+                <!-- Category Bar Chart -->
+                <div class="category-bar-chart">
+                    @if (totalMoodEntries > 0)
+                    {
+                        <div class="category-bar-item">
+                            <span class="category-label">Positive</span>
+                            <div class="category-bar-container">
+                                <div class="category-bar positive-bar" style="width: @positivePct%"></div>
+                            </div>
+                            <span class="category-value">@positiveCount</span>
+                        </div>
+                        <div class="category-bar-item">
+                            <span class="category-label">Neutral</span>
+                            <div class="category-bar-container">
+                                <div class="category-bar neutral-bar" style="width: @neutralPct%"></div>
+                            </div>
+                            <span class="category-value">@neutralCount</span>
+                        </div>
+                        <div class="category-bar-item">
+                            <span class="category-label">Negative</span>
+                            <div class="category-bar-container">
+                                <div class="category-bar negative-bar" style="width: @negativePct%"></div>
+                            </div>
+                            <span class="category-value">@negativeCount</span>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
 
         <!-- Mood Distribution -->
         <div class="analytics-section">
-            <h3 class="section-title">😊 Mood Distribution</h3>
+            <h3 class="section-title">😊 Individual Mood Distribution</h3>
             <div class="mood-distribution">
                 @if (moodStats.Any())
                 {
                     @foreach (var mood in moodStats.OrderByDescending(m => m.Count).Take(10))
                     {
-                        var percentage = totalEntries > 0 ? (mood.Count * 100.0 / totalEntries) : 0;
+                        var percentage = totalMoodEntries > 0 ? (mood.Count * 100.0 / totalMoodEntries) : 0;
                         var moodInfo = AllMoodDefinitions.GetValueOrDefault(mood.MoodName, (Emoji: "🙂", ColorClass: "neutral"));
                         
                         <div class="mood-item">
@@ -89,7 +179,7 @@
 
         <!-- Most Frequent Moods -->
         <div class="analytics-section">
-            <h3 class="section-title">🎯 Top 5 Moods</h3>
+            <h3 class="section-title">🎯 Top 5 Most Frequent Moods</h3>
             <div class="top-moods">
                 @if (moodStats.Any())
                 {
@@ -98,7 +188,7 @@
                     {
                         var moodInfo = AllMoodDefinitions.GetValueOrDefault(mood.MoodName, (Emoji: "🙂", ColorClass: "neutral"));
                         <div class="top-mood-card @moodInfo.ColorClass">
-                            <div class="rank-badge">#{rank}</div>
+                            <div class="rank-badge">@rank</div>
                             <div class="mood-info">
                                 <span class="big-emoji">@moodInfo.Emoji</span>
                                 <h4>@mood.MoodName</h4>
@@ -124,7 +214,7 @@
                     var maxCount = tagStats.Max(t => t.Count);
                     @foreach (var tag in tagStats.OrderByDescending(t => t.Count).Take(20))
                     {
-                        var fontSize = 0.9 + (tag.Count * 1.0 / maxCount) * 1.5;
+                        var fontSize = 0.75 + (tag.Count * 1.0 / maxCount) * 0.6;
                         <span class="cloud-tag" style="font-size: @(fontSize)rem">
                             #@tag.TagName <span class="tag-count">(@tag.Count)</span>
                         </span>
@@ -191,7 +281,7 @@
             @if (wordCountTrend.Any())
             {
                 <div class="trend-chart">
-                    <h4 class="chart-title">Last 30 Days Word Count</h4>
+                    <h4 class="chart-title">Word Count Trends (Last 30 Days)</h4>
                     <div class="chart-bars">
                         @{
                             var maxWordCount = wordCountTrend.Any() ? wordCountTrend.Max(w => w.WordCount) : 1;
@@ -204,6 +294,28 @@
                                     <span class="bar-value">@day.WordCount</span>
                                 </div>
                                 <span class="bar-label">@day.Date.ToString("MM/dd")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (avgWordsTrend.Any())
+            {
+                <div class="trend-chart">
+                    <h4 class="chart-title">Average Words per Entry Over Time (Weekly)</h4>
+                    <div class="chart-bars">
+                        @{
+                            var maxAvg = avgWordsTrend.Any() ? avgWordsTrend.Max(w => w.AverageWords) : 1;
+                        }
+                        @foreach (var week in avgWordsTrend.OrderBy(w => w.WeekStart))
+                        {
+                            var height = maxAvg > 0 ? (week.AverageWords * 100.0 / maxAvg) : 0;
+                            <div class="chart-bar-wrapper" title="Week of @week.WeekStart.ToString("MMM dd"): @week.AverageWords.ToString("F0") avg words">
+                                <div class="chart-bar avg-bar" style="height: @height%">
+                                    <span class="bar-value">@week.AverageWords.ToString("F0")</span>
+                                </div>
+                                <span class="bar-label">@week.WeekStart.ToString("MM/dd")</span>
                             </div>
                         }
                     </div>
@@ -229,12 +341,25 @@
 @code {
     private bool isLoading = true;
 
+    // Date filter
+    private DateTime? filterStartDate = null;
+    private DateTime? filterEndDate = null;
+
     // Streak stats
     private int currentStreak = 0;
     private int longestStreak = 0;
     private int totalEntries = 0;
     private int missedDays = 0;
     private int daysSinceStart = 0;
+
+    // Mood category stats
+    private int positiveCount = 0;
+    private int neutralCount = 0;
+    private int negativeCount = 0;
+    private double positivePct = 0;
+    private double neutralPct = 0;
+    private double negativePct = 0;
+    private int totalMoodEntries = 0;
 
     // Mood stats
     private List<MoodStat> moodStats = new();
@@ -248,6 +373,7 @@
     private int minWords = 0;
     private int maxWords = 0;
     private List<WordCountTrend> wordCountTrend = new();
+    private List<AvgWordsTrend> avgWordsTrend = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -255,39 +381,140 @@
         isLoading = false;
     }
 
+    private async Task ApplyDateFilter()
+    {
+        isLoading = true;
+        StateHasChanged();
+        await LoadDashboardData();
+        isLoading = false;
+    }
+
+    private async Task ClearDateFilter()
+    {
+        filterStartDate = null;
+        filterEndDate = null;
+        isLoading = true;
+        StateHasChanged();
+        await LoadDashboardData();
+        isLoading = false;
+    }
+
     private async Task LoadDashboardData()
     {
-        var allEntries = await Db.JournalEntries
-            .OrderBy(e => e.CreatedAt)
-            .ToListAsync();
+        var query = Db.JournalEntries.AsQueryable();
+        
+        // Apply date filters
+        if (filterStartDate.HasValue)
+            query = query.Where(e => e.CreatedAt.Date >= filterStartDate.Value.Date);
+        
+        if (filterEndDate.HasValue)
+            query = query.Where(e => e.CreatedAt.Date <= filterEndDate.Value.Date);
+        
+        var filteredEntries = await query.OrderBy(e => e.CreatedAt).ToListAsync();
 
-        totalEntries = allEntries.Count;
+        totalEntries = filteredEntries.Count;
 
-        if (totalEntries > 0)
+        // Always get all-time entries for streak calculation
+        var allTimeEntries = await Db.JournalEntries.OrderBy(e => e.CreatedAt).ToListAsync();
+
+        if (allTimeEntries.Any())
         {
-            // Calculate streaks
-            CalculateStreaks(allEntries);
+            // Calculate streaks using all-time data
+            CalculateStreaks(allTimeEntries);
 
-            // Calculate mood statistics
-            CalculateMoodStats(allEntries);
+            // If date filter is active, recalculate daysSinceStart and missedDays for filtered range
+            if (filterStartDate.HasValue || filterEndDate.HasValue)
+            {
+                CalculateFilteredDaysAndMissed(filteredEntries);
+            }
+        }
+        else
+        {
+            // No entries at all - reset everything
+            currentStreak = 0;
+            longestStreak = 0;
+            daysSinceStart = 0;
+            missedDays = 0;
+        }
 
-            // Calculate tag statistics
-            CalculateTagStats(allEntries);
+        if (filteredEntries.Any())
+        {
+            // Calculate mood statistics (use filtered data)
+            CalculateMoodStats(filteredEntries);
+            CalculateMoodCategories(filteredEntries);
 
-            // Calculate word count statistics
-            CalculateWordCountStats(allEntries);
+            // Calculate tag statistics (use filtered data)
+            CalculateTagStats(filteredEntries);
+
+            // Calculate word count statistics (use filtered data)
+            CalculateWordCountStats(filteredEntries);
+        }
+        else
+        {
+            // Reset analytics for empty filtered results
+            positiveCount = 0;
+            neutralCount = 0;
+            negativeCount = 0;
+            positivePct = 0;
+            neutralPct = 0;
+            negativePct = 0;
+            totalMoodEntries = 0;
+            moodStats.Clear();
+            tagStats.Clear();
+            totalWords = 0;
+            avgWords = 0;
+            minWords = 0;
+            maxWords = 0;
+            wordCountTrend.Clear();
+            avgWordsTrend.Clear();
         }
     }
 
-    private void CalculateStreaks(List<JournalEntry> entries)
+    private void CalculateFilteredDaysAndMissed(List<JournalEntry> filteredEntries)
     {
-        if (!entries.Any()) return;
+        if (!filteredEntries.Any())
+        {
+            // Calculate days in the filtered range even if no entries
+            var startDate = filterStartDate ?? DateTime.Today;
+            var endDate = filterEndDate ?? DateTime.Today;
+            daysSinceStart = (endDate - startDate).Days + 1;
+            missedDays = daysSinceStart;
+            return;
+        }
 
-        var firstEntry = entries.First().CreatedAt.Date;
+        var firstFilteredEntry = filteredEntries.First().CreatedAt.Date;
+        var lastFilteredEntry = filteredEntries.Last().CreatedAt.Date;
+
+        // Use filter boundaries if provided, otherwise use entry dates
+        var rangeStart = filterStartDate?.Date ?? firstFilteredEntry;
+        var rangeEnd = filterEndDate?.Date ?? lastFilteredEntry;
+
+        // Ensure we don't go beyond today
+        if (rangeEnd > DateTime.Today)
+            rangeEnd = DateTime.Today;
+
+        daysSinceStart = (rangeEnd - rangeStart).Days + 1;
+
+        var entryDates = filteredEntries.Select(e => e.CreatedAt.Date).Distinct().ToList();
+        missedDays = daysSinceStart - entryDates.Count;
+    }
+
+    private void CalculateStreaks(List<JournalEntry> allTimeEntries)
+    {
+        if (!allTimeEntries.Any()) 
+        {
+            currentStreak = 0;
+            longestStreak = 0;
+            daysSinceStart = 0;
+            missedDays = 0;
+            return;
+        }
+
+        var firstEntry = allTimeEntries.First().CreatedAt.Date;
         var today = DateTime.Today;
         daysSinceStart = (today - firstEntry).Days + 1;
 
-        var entryDates = entries.Select(e => e.CreatedAt.Date).Distinct().OrderBy(d => d).ToList();
+        var entryDates = allTimeEntries.Select(e => e.CreatedAt.Date).Distinct().OrderBy(d => d).ToList();
         
         // Calculate current streak
         currentStreak = 0;
@@ -318,19 +545,21 @@
         }
         longestStreak = Math.Max(longestStreak, tempStreak);
 
-        // Calculate missed days
+        // Calculate missed days (total days in range minus days with entries)
         missedDays = daysSinceStart - entryDates.Count;
     }
 
     private void CalculateMoodStats(List<JournalEntry> entries)
     {
         var moodCounts = new Dictionary<string, int>();
+        totalMoodEntries = 0;
 
         foreach (var entry in entries)
         {
             // Count primary mood
             if (!string.IsNullOrWhiteSpace(entry.PrimaryMood))
             {
+                totalMoodEntries++;
                 if (!moodCounts.ContainsKey(entry.PrimaryMood))
                     moodCounts[entry.PrimaryMood] = 0;
                 moodCounts[entry.PrimaryMood]++;
@@ -356,6 +585,57 @@
             MoodName = kvp.Key, 
             Count = kvp.Value 
         }).ToList();
+    }
+
+    private void CalculateMoodCategories(List<JournalEntry> entries)
+    {
+        var positiveMoods = new HashSet<string> { "Happy", "Excited", "Relaxed", "Grateful", "Confident" };
+        var neutralMoods = new HashSet<string> { "Calm", "Thoughtful", "Curious", "Nostalgic", "Bored" };
+        var negativeMoods = new HashSet<string> { "Sad", "Angry", "Stressed", "Lonely", "Anxious" };
+
+        positiveCount = 0;
+        neutralCount = 0;
+        negativeCount = 0;
+
+        foreach (var entry in entries)
+        {
+            // Count primary mood category
+            if (!string.IsNullOrWhiteSpace(entry.PrimaryMood))
+            {
+                if (positiveMoods.Contains(entry.PrimaryMood))
+                    positiveCount++;
+                else if (neutralMoods.Contains(entry.PrimaryMood))
+                    neutralCount++;
+                else if (negativeMoods.Contains(entry.PrimaryMood))
+                    negativeCount++;
+            }
+
+            // Count secondary mood categories
+            if (!string.IsNullOrWhiteSpace(entry.SecondaryMoods))
+            {
+                var secondaryMoods = entry.SecondaryMoods
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                
+                foreach (var mood in secondaryMoods)
+                {
+                    if (positiveMoods.Contains(mood))
+                        positiveCount++;
+                    else if (neutralMoods.Contains(mood))
+                        neutralCount++;
+                    else if (negativeMoods.Contains(mood))
+                        negativeCount++;
+                }
+            }
+        }
+
+        // Calculate percentages
+        var totalCategoryMoods = positiveCount + neutralCount + negativeCount;
+        if (totalCategoryMoods > 0)
+        {
+            positivePct = (positiveCount * 100.0) / totalCategoryMoods;
+            neutralPct = (neutralCount * 100.0) / totalCategoryMoods;
+            negativePct = (negativeCount * 100.0) / totalCategoryMoods;
+        }
     }
 
     private void CalculateTagStats(List<JournalEntry> entries)
@@ -408,7 +688,33 @@
                 })
                 .OrderBy(w => w.Date)
                 .ToList();
+
+            // Weekly average word count trend
+            CalculateWeeklyAverageWordCount(entries);
         }
+    }
+
+    private void CalculateWeeklyAverageWordCount(List<JournalEntry> entries)
+    {
+        if (!entries.Any()) return;
+
+        var weeklyGroups = entries
+            .GroupBy(e => GetWeekStart(e.CreatedAt.Date))
+            .Select(g => new AvgWordsTrend
+            {
+                WeekStart = g.Key,
+                AverageWords = g.Average(e => CountWords(e.Content ?? ""))
+            })
+            .OrderBy(w => w.WeekStart)
+            .ToList();
+
+        avgWordsTrend = weeklyGroups;
+    }
+
+    private DateTime GetWeekStart(DateTime date)
+    {
+        int diff = (7 + (date.DayOfWeek - DayOfWeek.Monday)) % 7;
+        return date.AddDays(-1 * diff).Date;
     }
 
     private int CountWords(string text)
@@ -422,7 +728,7 @@
     }
 
     private void NavigateToNewEntry() => Nav.NavigateTo("/create");
-    private void NavigateToTimeline() => Nav.NavigateTo("/timeline");
+    private void NavigateToTimeline() => Nav.NavigateTo("/myJournals");
     private void NavigateToCalendar() => Nav.NavigateTo("/calendar");
 
     private class MoodStat
@@ -441,6 +747,12 @@
     {
         public DateTime Date { get; set; }
         public int WordCount { get; set; }
+    }
+
+    private class AvgWordsTrend
+    {
+        public DateTime WeekStart { get; set; }
+        public double AverageWords { get; set; }
     }
 
     private readonly Dictionary<string, (string Emoji, string ColorClass)> AllMoodDefinitions = new()

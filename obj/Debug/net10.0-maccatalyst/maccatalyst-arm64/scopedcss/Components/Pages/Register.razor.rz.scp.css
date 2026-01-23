@@ -15,14 +15,12 @@
 .journal-header[b-t8b1nkp953] {
     text-align: center;
 }
-
 .journal-header h1[b-t8b1nkp953] {
     font-size: 3rem;
     font-style: italic;
     margin: 0;
     color: #6d28d9;
 }
-
 .journal-header p[b-t8b1nkp953] {
     margin-top: .4rem;
     color: #7c3aed;
@@ -40,14 +38,12 @@
     text-align: center;
     animation: fadeUp-b-t8b1nkp953 .6s ease;
 }
-
 .login-card h2[b-t8b1nkp953] {
     font-size: 1.9rem;
     margin: 0;
     font-style: italic;
     color: #6d28d9;
 }
-
 .subtitle[b-t8b1nkp953] {
     margin-top: .4rem;
     margin-bottom: 2.2rem;
@@ -61,14 +57,16 @@
     gap: 1.6rem;
 }
 
-/* Input Group */
+/* ──────────────────────────────────────── */
+/* FIXED INPUT GROUP - ONLY OUTER FOCUS     */
+/* ──────────────────────────────────────── */
 .input-group[b-t8b1nkp953] {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: .8rem;
-    padding: 1rem 1.2rem;
-    border-radius: 14px;
+    padding: 1rem 3.5rem 1rem 3.2rem; /* space for icon left + eye right */
     border: 2px solid #e5e7eb;
+    border-radius: 14px;
     background: #ffffff;
     transition: border-color .25s ease, box-shadow .25s ease;
 }
@@ -78,18 +76,37 @@
     box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.25);
 }
 
-.input-group span[b-t8b1nkp953] {
+/* Icon */
+.input-group .input-icon.material-icons[b-t8b1nkp953] {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
     color: #7c3aed;
     font-size: 1.35rem;
+    pointer-events: none;
+    z-index: 2;
 }
 
-.input-group input[b-t8b1nkp953] {
+/* Kill inner focus on input completely */
+.input-group .form-control[b-t8b1nkp953] {
     flex: 1;
-    border: none;
-    outline: none;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
     background: transparent;
     font-size: 1rem;
     color: #4c1d95;
+    padding: 0;
+    height: auto;
+}
+
+.input-group .form-control:focus[b-t8b1nkp953],
+.input-group .form-control:active[b-t8b1nkp953],
+.input-group .form-control:focus-visible[b-t8b1nkp953] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 /* Eye button */
@@ -98,6 +115,11 @@
     border: none;
     cursor: pointer;
     padding: 0;
+    position: absolute;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
 }
 
 .eye-btn span[b-t8b1nkp953] {
@@ -125,11 +147,11 @@
     box-shadow: 0 20px 55px rgba(79, 70, 229, 0.6);
 }
 
-/* Message */
-.message[b-t8b1nkp953] {
-    margin-top: 1.2rem;
-    font-style: italic;
-    color: #4c1d95;
+/* Message / Alert */
+.alert[b-t8b1nkp953] {
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
 }
 
 /* Animation */

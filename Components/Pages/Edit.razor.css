@@ -27,12 +27,13 @@
     text-align: center;
     color: #6b7280;
     margin-bottom: 20px;
+    font-size: 0.95rem;
 }
 
 /* Updated timestamp styling for Edit page */
 .date-text.updated {
     color: #9ca3af;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     margin-top: -0.5rem;
 }
 
@@ -284,6 +285,7 @@
 
 .save-btn:hover:not(:disabled) {
     opacity: 0.9;
+    transform: translateY(-2px);
 }
 
 .save-btn:disabled {
@@ -305,6 +307,7 @@
 .loading-container p {
     font-size: 1.2rem;
     color: #6b7280;
+    animation: pulse 1.5s ease-in-out infinite;
 }
 
 .error-container h3 {
@@ -342,17 +345,28 @@
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    background: linear-gradient(90deg, #ef4444, #dc2626);
-    color: white;
+    background: #f3f4f6;
+    color: #374151;
     transition: all 0.2s ease;
+    border: 2px solid #e5e7eb;
 }
 
 .cancel-btn:hover {
-    opacity: 0.9;
+    background: #e5e7eb;
+    transform: translateY(-2px);
 }
 
 .cancel-btn:active {
     transform: scale(0.98);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
 }
 
 /* Responsive Design */

@@ -1,17 +1,40 @@
 ﻿@inherits LayoutComponentBase
+@using JournalApp.Services
+@inject AuthState AuthState
+@inject NavigationManager NavigationManager
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu/>
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+@if (!AuthState.IsAuthenticated &&
+     !NavigationManager.Uri.EndsWith("/login", StringComparison.OrdinalIgnoreCase) &&
+     !NavigationManager.Uri.EndsWith("/register", StringComparison.OrdinalIgnoreCase))
+{
+    NavigationManager.NavigateTo("/login", forceLoad: true);
+}
+else
+{
+    <div class="page">
+        <div class="sidebar">
+            <NavMenu />
         </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+        <main>
+            <div class="top-row px-4">
+                @if (AuthState.IsAuthenticated)
+                {
+                    <span class="fw-medium">
+                        Welcome, <strong>@AuthState.CurrentUsername</strong>
+                    </span>
+                }
+                <!-- About link stays on the right -->
+                <a href="https://learn.microsoft.com/aspnet/core/" 
+                   target="_blank" 
+                   class="ms-auto">
+                    About
+                </a>
+            </div>
+
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
+}
