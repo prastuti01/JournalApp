@@ -1,7 +1,14 @@
+/* ============================================
+   LIGHT THEME (Default)
+   ============================================ */
+
 .page {
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+    background-color: #ffffff;
+    transition: background-color 0.3s ease;
 }
 
 main {
@@ -10,6 +17,7 @@ main {
 
 .sidebar {
     background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    transition: background-image 0.3s ease;
 }
 
 .top-row {
@@ -19,30 +27,154 @@ main {
     height: 3.5rem;
     display: flex;
     align-items: center;
+    gap: 1rem;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
+.user-welcome {
+    color: #374151;
+    transition: color 0.3s ease;
+}
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
+.user-welcome strong {
+    color: #6d28d9;
+}
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 2px solid #6d28d9;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.15);
+    margin-left: auto;
+}
+
+.theme-toggle-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+    background: #f9fafb;
+}
+
+.theme-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.theme-text {
+    color: #6d28d9;
+    font-size: 0.85rem;
+}
+
+.top-row ::deep a,
+.top-row ::deep .btn-link {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    text-decoration: none;
+    color: #6d28d9;
+    transition: color 0.3s ease;
+}
+
+.top-row ::deep a:hover,
+.top-row ::deep .btn-link:hover {
+    text-decoration: underline;
+    color: #5b21b6;
+}
+
+.top-row ::deep a:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ============================================
+   DARK THEME
+   ============================================ */
+
+.page.dark {
+    background-color: #111827;
+}
+
+.page.dark .sidebar {
+    background-image: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%);
+}
+
+.page.dark .top-row {
+    background-color: #1f2937;
+    border-bottom-color: #374151;
+}
+
+.page.dark .user-welcome {
+    color: #e5e7eb;
+}
+
+.page.dark .user-welcome strong {
+    color: #a78bfa;
+}
+
+.page.dark .theme-toggle-btn {
+    background: #374151;
+    border-color: #a78bfa;
+    color: white;
+}
+
+.page.dark .theme-toggle-btn:hover {
+    background: #4b5563;
+}
+
+.page.dark .theme-text {
+    color: #a78bfa;
+}
+
+.page.dark .top-row ::deep a,
+.page.dark .top-row ::deep .btn-link {
+    color: #a78bfa;
+}
+
+.page.dark .top-row ::deep a:hover,
+.page.dark .top-row ::deep .btn-link:hover {
+    color: #c4b5fd;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
 
 @media (max-width: 640.98px) {
     .top-row {
         justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0 1rem;
     }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
+    .user-welcome {
+        font-size: 0.85rem;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .theme-toggle-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
         margin-left: 0;
+    }
+
+    .theme-text {
+        display: none;
+    }
+
+    .top-row ::deep a,
+    .top-row ::deep .btn-link {
+        margin-left: 0;
+        font-size: 0.85rem;
     }
 }
 
@@ -70,7 +202,8 @@ main {
         width: 0;
     }
 
-    .top-row, article {
+    .top-row,
+    article {
         padding-left: 2rem !important;
         padding-right: 1.5rem !important;
     }

@@ -60,6 +60,7 @@
     <ItemGroup>
         <PackageReference Include="Blazored.TextEditor" Version="1.1.3" />
         <PackageReference Include="Indiko.Maui.Controls.Markdown" Version="1.3.16" />
+        <PackageReference Include="iTextSharp.LGPLv2.Core" Version="3.7.12" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
           <PrivateAssets>all</PrivateAssets>
@@ -71,11 +72,6 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
         <PackageReference Include="MudBlazor" Version="8.15.0" />
         <PackageReference Include="TinyMCE.Blazor" Version="2.2.1" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Entities\" />
-      <Folder Include="Services\" />
     </ItemGroup>
 
 </Project>

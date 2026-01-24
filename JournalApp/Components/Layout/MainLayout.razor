@@ -1,17 +1,72 @@
 ﻿@inherits LayoutComponentBase
+@using JournalApp.Services
+@inject AuthState AuthState
+@inject ThemeService ThemeService
+@inject NavigationManager NavigationManager
+@implements IDisposable
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu/>
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+@if (!AuthState.IsAuthenticated &&
+     !NavigationManager.Uri.EndsWith("/login", StringComparison.OrdinalIgnoreCase) &&
+     !NavigationManager.Uri.EndsWith("/register", StringComparison.OrdinalIgnoreCase))
+{
+    NavigationManager.NavigateTo("/login", forceLoad: true);
+}
+else
+{
+    <div class="page @ThemeService.CurrentTheme">
+        <div class="sidebar">
+            <NavMenu />
         </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+        <main>
+            <div class="top-row px-4">
+                @if (AuthState.IsAuthenticated)
+                {
+                    <span class="fw-medium user-welcome">
+                        Welcome, <strong>@AuthState.CurrentUsername</strong>
+                    </span>
+                }
+                
+                <!-- Theme Toggle Button -->
+                <button @onclick="ToggleTheme" class="theme-toggle-btn" title="Toggle Theme">
+                    @if (ThemeService.CurrentTheme == "light")
+                    {
+                        <span class="theme-icon">🌙</span>
+                        <span class="theme-text">Dark</span>
+                    }
+                    else
+                    {
+                        <span class="theme-icon">☀️</span>
+                        <span class="theme-text">Light</span>
+                    }
+                </button>
+            </div>
+
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += OnThemeChanged;
+    }
+
+    private void ToggleTheme()
+    {
+        ThemeService.ToggleTheme();
+    }
+
+    private void OnThemeChanged()
+    {
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= OnThemeChanged;
+    }
+}

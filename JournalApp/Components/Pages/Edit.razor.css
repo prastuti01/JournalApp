@@ -5,6 +5,7 @@
     justify-content: center;
     align-items: center;
     padding: 20px;
+    transition: background 0.3s ease;
 }
 
 .journal-card {
@@ -14,6 +15,7 @@
     padding: 28px;
     border-radius: 20px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .page-title {
@@ -21,19 +23,23 @@
     font-size: 26px;
     font-weight: 700;
     color: #6d28d9;
+    transition: color 0.3s ease;
 }
 
 .date-text {
     text-align: center;
     color: #6b7280;
     margin-bottom: 20px;
+    font-size: 0.95rem;
+    transition: color 0.3s ease;
 }
 
 /* Updated timestamp styling for Edit page */
 .date-text.updated {
     color: #9ca3af;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     margin-top: -0.5rem;
+    transition: color 0.3s ease;
 }
 
 .input {
@@ -43,6 +49,9 @@
     border-radius: 14px;
     border: 2px solid #e5e7eb;
     font-size: 15px;
+    background: white;
+    color: #374151;
+    transition: all 0.3s ease;
 }
 
 .input:focus {
@@ -66,6 +75,7 @@
     margin-top: 22px;
     font-weight: 600;
     color: #374151;
+    transition: color 0.3s ease;
 }
 
 /* Collapsible group label */
@@ -86,7 +96,7 @@
 .dropdown-icon {
     font-size: 0.9rem;
     color: #9ca3af;
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, color 0.3s ease;
 }
 
 /* Required indicator */
@@ -116,6 +126,7 @@
     font-size: 15px;
     display: block;
     margin-bottom: 6px;
+    transition: color 0.3s ease;
 }
 
 /* Mood Rows */
@@ -135,6 +146,7 @@
     background: #f3f4f6;
     transition: all 0.2s ease;
     white-space: nowrap;
+    color: #374151;
 }
 
 .mood:hover:not(:disabled) {
@@ -224,9 +236,7 @@
     transform: scale(1.03);
 }
 
-/* ========================= */
-/* RICH TEXT EDITOR (QUILL) */
-/* ========================= */
+
 
 .editor-container {
     margin-top: 10px;
@@ -234,6 +244,7 @@
     border-radius: 14px;
     overflow: hidden;
     background: #fafafa;
+    transition: all 0.3s ease;
 }
 
 .editor-container:focus-within {
@@ -246,6 +257,7 @@
     border-bottom: 1px solid #e5e7eb;
     border-radius: 14px 14px 0 0;
     background: #f9fafb;
+    transition: all 0.3s ease;
 }
 
 /* Quill editor area */
@@ -259,12 +271,49 @@
     font-size: 15px;
     line-height: 1.6;
     padding: 14px;
+    color: #374151;
+    transition: color 0.3s ease;
 }
 
 /* Placeholder text */
 .editor-container .ql-editor.ql-blank::before {
     color: #9ca3af;
     font-style: normal;
+}
+
+/* Quill toolbar icons - light theme */
+.editor-container .ql-stroke {
+    stroke: #374151;
+}
+
+.editor-container .ql-fill {
+    fill: #374151;
+}
+
+.editor-container .ql-picker-label {
+    color: #374151;
+}
+
+.editor-container .ql-toolbar button:hover .ql-stroke,
+.editor-container .ql-toolbar button:focus .ql-stroke {
+    stroke: #a78bfa;
+}
+
+.editor-container .ql-toolbar button:hover .ql-fill,
+.editor-container .ql-toolbar button:focus .ql-fill {
+    fill: #a78bfa;
+}
+
+.editor-container .ql-toolbar .ql-picker:hover .ql-picker-label,
+.editor-container .ql-toolbar .ql-picker.ql-expanded .ql-picker-label {
+    color: #a78bfa;
+}
+
+.editor-container .ql-toolbar .ql-picker-options {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 /* SAVE BUTTON */
@@ -284,6 +333,7 @@
 
 .save-btn:hover:not(:disabled) {
     opacity: 0.9;
+    transform: translateY(-2px);
 }
 
 .save-btn:disabled {
@@ -291,9 +341,6 @@
     cursor: not-allowed;
 }
 
-/* ====================================== */
-/* ADDITIONAL STYLES FOR EDIT PAGE */
-/* ====================================== */
 
 /* Loading and Error States */
 .loading-container,
@@ -305,6 +352,8 @@
 .loading-container p {
     font-size: 1.2rem;
     color: #6b7280;
+    animation: pulse 1.5s ease-in-out infinite;
+    transition: color 0.3s ease;
 }
 
 .error-container h3 {
@@ -317,6 +366,7 @@
     font-size: 1.1rem;
     color: #6b7280;
     margin-bottom: 2rem;
+    transition: color 0.3s ease;
 }
 
 /* Button Group for Save and Cancel */
@@ -342,17 +392,228 @@
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    background: linear-gradient(90deg, #ef4444, #dc2626);
-    color: white;
+    background: #f3f4f6;
+    color: #374151;
     transition: all 0.2s ease;
+    border: 2px solid #e5e7eb;
 }
 
 .cancel-btn:hover {
-    opacity: 0.9;
+    background: #e5e7eb;
+    transform: translateY(-2px);
 }
 
 .cancel-btn:active {
     transform: scale(0.98);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+
+
+.page-bg.dark {
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%);
+}
+
+.dark .journal-card {
+    background: #1f2937;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.dark .page-title {
+    color: #a78bfa;
+}
+
+.dark .date-text {
+    color: #9ca3af;
+}
+
+.dark .date-text.updated {
+    color: #6b7280;
+}
+
+.dark .input {
+    background: #374151;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+.dark .input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+}
+
+.dark .section-label {
+    color: #e5e7eb;
+}
+
+.dark .group-label:hover {
+    color: #a78bfa;
+}
+
+.dark .dropdown-icon {
+    color: #6b7280;
+}
+
+.dark .sub-label {
+    color: #9ca3af;
+}
+
+.dark .mood {
+    background: #374151;
+    color: #e5e7eb;
+}
+
+.dark .mood:disabled {
+    opacity: 0.3;
+}
+
+/* Keep mood colors vibrant even in dark mode */
+.dark .mood.happy { background: #fde68a; color: #374151; }
+.dark .mood.excited { background: #fef08a; color: #374151; }
+.dark .mood.relaxed { background: #d9f99d; color: #374151; }
+.dark .mood.grateful { background: #fef08a; color: #374151; }
+.dark .mood.confident { background: #d9f99d; color: #374151; }
+
+.dark .mood.calm { background: #bfdbfe; color: #374151; }
+.dark .mood.thoughtful { background: #dbeafe; color: #374151; }
+.dark .mood.curious { background: #bfdbfe; color: #374151; }
+.dark .mood.nostalgic { background: #dbeafe; color: #374151; }
+.dark .mood.bored { background: #bfdbfe; color: #374151; }
+
+.dark .mood.sad { background: #fecaca; color: #374151; }
+.dark .mood.angry { background: #fca5a5; color: #374151; }
+.dark .mood.stressed { background: #fca5a5; color: #374151; }
+.dark .mood.lonely { background: #fecaca; color: #374151; }
+.dark .mood.anxious { background: #fca5a5; color: #374151; }
+
+.dark .mood.selected,
+.dark .tag.selected {
+    background: #8b5cf6 !important;
+    color: white !important;
+}
+
+.dark .tag {
+    background: #4b5563;
+    color: #c4b5fd;
+}
+
+.dark .tag:hover {
+    background: #6b7280;
+}
+
+.dark .custom-add-btn {
+    background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+}
+
+
+
+.dark .editor-container {
+    border-color: #4b5563;
+    background: #7e7e85;
+}
+
+.dark .editor-container:focus-within {
+    border-color: #a78bfa;
+}
+
+.dark .editor-container .ql-toolbar {
+    background: #4b5563;
+    border-bottom-color: #6b7280;
+}
+
+.dark .editor-container .ql-editor {
+    color: #e5e7eb;
+    background: #374151;
+}
+
+.dark .editor-container .ql-editor.ql-blank::before {
+    color: #6b7280;
+}
+
+/* Quill toolbar icons - dark theme  */
+.dark .editor-container .ql-stroke {
+    stroke: #e5e7eb !important;
+}
+
+.dark .editor-container .ql-fill {
+    fill: #e5e7eb !important;
+}
+
+.dark .editor-container .ql-picker-label {
+    color: #e5e7eb !important;
+}
+
+.dark .editor-container .ql-toolbar button:hover .ql-stroke,
+.dark .editor-container .ql-toolbar button:focus .ql-stroke,
+.dark .editor-container .ql-toolbar button.ql-active .ql-stroke {
+    stroke: #a78bfa !important;
+}
+
+.dark .editor-container .ql-toolbar button:hover .ql-fill,
+.dark .editor-container .ql-toolbar button:focus .ql-fill,
+.dark .editor-container .ql-toolbar button.ql-active .ql-fill {
+    fill: #a78bfa !important;
+}
+
+.dark .editor-container .ql-toolbar .ql-picker:hover .ql-picker-label,
+.dark .editor-container .ql-toolbar .ql-picker.ql-expanded .ql-picker-label {
+    color: #a78bfa !important;
+}
+
+.dark .editor-container .ql-toolbar .ql-picker-options {
+    background: #1f2937;
+    border: 1px solid #4b5563;
+    color: #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.dark .editor-container .ql-toolbar .ql-picker-item {
+    color: #e5e7eb;
+}
+
+.dark .editor-container .ql-toolbar .ql-picker-item:hover {
+    color: #a78bfa;
+}
+
+/* Quill toolbar button states */
+.dark .editor-container .ql-toolbar button:hover {
+    background: #6b7280;
+}
+
+.dark .editor-container .ql-toolbar button.ql-active {
+    background: #4b5563;
+    color: #a78bfa;
+}
+
+/* Loading & Error States - Dark Theme */
+.dark .loading-container p {
+    color: #9ca3af;
+}
+
+.dark .error-container h3 {
+    color: #f87171;
+}
+
+.dark .error-container p {
+    color: #9ca3af;
+}
+
+.dark .cancel-btn {
+    background: #374151;
+    color: #e5e7eb;
+    border-color: #4b5563;
+}
+
+.dark .cancel-btn:hover {
+    background: #4b5563;
 }
 
 /* Responsive Design */
@@ -393,5 +654,14 @@
     .tag {
         font-size: 13px;
         padding: 6px 12px;
+    }
+
+    /* Quill responsive adjustments */
+    .editor-container .ql-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .editor-container .ql-toolbar .ql-formats {
+        margin-bottom: 4px;
     }
 }

@@ -1,3 +1,266 @@
 @page "/calendar"
+@using JournalApp.Data
+@using JournalApp.Models
+@using JournalApp.Services
+@inject AppDbContext Db
+@inject NavigationManager Nav
+@inject AuthState AuthState
+@inject ThemeService ThemeService
+@using Microsoft.EntityFrameworkCore
+@implements IDisposable
 
-<h3>Calendar View</h3>
+<div class="page-bg @ThemeService.CurrentTheme">
+    <div class="calendar-container">
+        <h1 class="page-title">📅 Journal Calendar</h1>
+
+        <!-- Month Navigation Header -->
+        <div class="calendar-header">
+            <button class="nav-btn" @onclick="PrevMonth">⬅</button>
+            <h2 class="month-title">@CurrentMonth.ToString("MMMM yyyy")</h2>
+            <button class="nav-btn" @onclick="NextMonth">➡</button>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="calendar-grid header">
+            @foreach (var day in WeekDays)
+            {
+                <div class="weekday">@day</div>
+            }
+        </div>
+
+        <!-- Calendar Grid with All Days -->
+        <div class="calendar-grid">
+            @foreach (var day in CalendarDays)
+            {
+                <!-- Each calendar cell: 
+                     - Shows date number
+                     - Shows journal entry if exists
+                     - Shows mood emoji
+                     - Shows streak count
+                     - Clickable to view/edit entry or create new (only for today)
+                -->
+                <div class="calendar-cell @(day.IsCurrentMonth ? "" : "muted") @(day.IsToday ? "today" : "") @(day.HasEntry ? "has-entry" : "no-entry") @(day.IsStreakMissed ? "streak-missed" : "")"
+                     @onclick="() => OpenDay(day.Date)">
+                    <div class="date-number">@day.Date.Day</div>
+                    
+                    @if (day.Entry != null)
+                    {
+                        <div class="entry-indicator">
+                            @if (day.Streak > 0)
+                            {
+                                <!-- Show streak fire emoji if user has consecutive days -->
+                                <span>🔥 @day.Streak</span>
+                            }
+                            else
+                            {
+                                <!-- Show pencil emoji for single entry -->
+                                <span>📝</span>
+                            }
+                        </div>
+                        
+                        @if (day.HasEntry && day.Entry != null)
+                        {
+                            <!-- Journal Title in the middle of cell -->
+                            <div class="entry-title-middle">
+                                <span class="title-text">@day.Entry.Title</span>
+                            </div>
+                            
+                            <!-- Mood emoji and name at the bottom -->
+                            <div class="entry-mood-bottom">
+                                @{
+                                    var moodInfo = AllMoodDefinitions.GetValueOrDefault(
+                                        day.Entry.PrimaryMood ?? "",
+                                        ("🙂", "neutral"));
+                                }
+                                <span class="mood-icon @moodInfo.Item2">@moodInfo.Item1</span>
+                                <span class="mood-text">@day.Entry.PrimaryMood</span>
+                            </div>
+                        }
+                    }
+                    else if (day.IsToday)
+                    {
+                        <!-- Hourglass for today when no entry created yet -->
+                        <div class="entry-indicator hourglass-indicator">
+                            <span>⏳</span>
+                        </div>
+                        <div class="today-indicator">✨ Today</div>
+                    }
+                    else if (day.IsStreakMissed)
+                    {
+                        <!-- Broken heart for past days without entry (missed streak) -->
+                        <div class="streak-missed-indicator">
+                            <span class="missed-icon">💔</span>
+                            <span class="missed-text">No Entry</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    // Current month being displayed
+    private DateTime CurrentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    
+    // List of all calendar days (42 days = 6 weeks)
+    private List<CalendarDay> CalendarDays = new();
+    
+    // Day names for header
+    private readonly string[] WeekDays = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+
+    // Called when page loads
+    protected override async Task OnInitializedAsync()
+    {
+        ThemeService.OnThemeChanged += OnThemeChanged;
+        await LoadCalendar();
+    }
+
+    // Re-renders page when theme changes
+    private void OnThemeChanged()
+    {
+        StateHasChanged();
+    }
+
+    // Loads calendar data for current month
+    private async Task LoadCalendar()
+    {
+        CalendarDays.Clear();
+        
+        // Calculate date range to show (includes days from previous/next month)
+        var firstDayOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
+        var startDate = firstDayOfMonth.AddDays(-(int)firstDayOfMonth.DayOfWeek);
+        var endDate = startDate.AddDays(42); // 6 weeks = 42 days
+
+        //  Get journal entries for this date range (FILTERED BY CURRENT USER)
+        var query = Db.JournalEntries
+            .Where(e => e.CreatedAt.Date >= startDate && e.CreatedAt.Date < endDate);
+        
+        // Filter: Show only current user's journals OR old journals without UserId
+        if (AuthState.CurrentUserId.HasValue)
+        {
+            query = query.Where(e => e.UserId == null || e.UserId == 0 || e.UserId == AuthState.CurrentUserId.Value);
+        }
+        
+        var entries = await query
+            .OrderBy(e => e.CreatedAt)
+            .ToListAsync();
+
+        // Create a CalendarDay object for each day in the range
+        for (var date = startDate; date < endDate; date = date.AddDays(1))
+        {
+            // Find journal entry for this specific date
+            var entry = entries.FirstOrDefault(e => e.CreatedAt.Date == date.Date);
+            var isPast = date.Date < DateTime.Today;
+            var isToday = date.Date == DateTime.Today;
+            var hasEntry = entry != null;
+            
+            // Mark as "streak missed" if it's a past day in current month with no entry
+            var isStreakMissed = isPast && !hasEntry && date.Month == CurrentMonth.Month;
+            
+            CalendarDays.Add(new CalendarDay
+            {
+                Date = date,
+                IsCurrentMonth = date.Month == CurrentMonth.Month,
+                IsToday = isToday,
+                Entry = entry,
+                HasEntry = hasEntry,
+                Streak = 0,
+                IsStreakMissed = isStreakMissed
+            });
+        }
+
+        // Calculate consecutive day streaks
+        CalculateStreaks();
+    }
+
+    // Calculates how many consecutive days user has journaled
+    private void CalculateStreaks()
+    {
+        int currentStreak = 0;
+        
+        for (int i = 0; i < CalendarDays.Count; i++)
+        {
+            if (CalendarDays[i].HasEntry)
+            {
+                currentStreak++; // Increment streak
+                CalendarDays[i].Streak = currentStreak;
+            }
+            else
+            {
+                currentStreak = 0; // Reset streak when day is missed
+            }
+        }
+    }
+
+    // Go back one month
+    private async Task PrevMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(-1);
+        await LoadCalendar();
+    }
+
+    // Go forward one month
+    private async Task NextMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(1);
+        await LoadCalendar();
+    }
+
+    // Handles when user clicks on a calendar day
+    private void OpenDay(DateTime date)
+    {
+        var calendarDay = CalendarDays.FirstOrDefault(d => d.Date.Date == date.Date);
+        if (calendarDay == null) return;
+
+        // If journal entry exists for this day then go to edit page
+        if (calendarDay.HasEntry && calendarDay.Entry != null)
+        {
+            Nav.NavigateTo($"/edit/{calendarDay.Entry.Id}");
+        }
+        // If it's today and no entry then go to create page
+        else if (calendarDay.IsToday)
+        {
+            Nav.NavigateTo("/create");
+        }
+        // For past/future dates without entries then do nothing
+    }
+
+    // Cleanup when page is destroyed
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= OnThemeChanged;
+    }
+
+    // Helper class to represent each day in the calendar
+    private class CalendarDay
+    {
+        public DateTime Date { get; set; }
+        public bool IsCurrentMonth { get; set; }   // Is this day in the currently displayed month?
+        public bool IsToday { get; set; }          // Is this today's date?
+        public bool HasEntry { get; set; }         // Does this day have a journal entry?
+        public JournalEntry? Entry { get; set; }   // The journal entry for this day (if exists)
+        public int Streak { get; set; }            // Consecutive days count
+        public bool IsStreakMissed { get; set; }   // Is this a past day without an entry?
+    }
+
+    // Mood definitions with emoji and CSS class
+    private readonly Dictionary<string, (string, string)> AllMoodDefinitions = new()
+    {
+        { "Happy", ("😊", "happy") },
+        { "Excited", ("🤩", "excited") },
+        { "Relaxed", ("😌", "relaxed") },
+        { "Grateful", ("🙏", "grateful") },
+        { "Confident", ("😎", "confident") },
+        { "Calm", ("😐", "calm") },
+        { "Thoughtful", ("🤔", "thoughtful") },
+        { "Curious", ("🧐", "curious") },
+        { "Nostalgic", ("🕰️", "nostalgic") },
+        { "Bored", ("😑", "bored") },
+        { "Sad", ("😢", "sad") },
+        { "Angry", ("😡", "angry") },
+        { "Stressed", ("😖", "stressed") },
+        { "Lonely", ("😔", "lonely") },
+        { "Anxious", ("😰", "anxious") }
+    };
+}

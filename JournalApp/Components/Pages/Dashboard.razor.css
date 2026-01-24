@@ -7,6 +7,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2rem;
+    transition: background 0.3s ease;
 }
 
 /* Page Title */
@@ -17,6 +18,7 @@
     text-align: center;
     text-shadow: 0 2px 4px rgba(0,0,0,0.1);
     margin-bottom: 1rem;
+    transition: color 0.3s ease;
 }
 
 /* Loading State */
@@ -26,11 +28,118 @@
     border-radius: 20px;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .loading p {
     font-size: 1.2rem;
     color: #6b7280;
+    transition: color 0.3s ease;
+}
+
+/* Date Filter Section */
+.date-filter-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    width: 100%;
+    max-width: 1200px;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.filter-header h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #6d28d9;
+    margin: 0 0 1.5rem 0;
+    transition: color 0.3s ease;
+}
+
+.filter-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.date-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 200px;
+}
+
+.date-input-group label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.95rem;
+    transition: color 0.3s ease;
+}
+
+.date-input {
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+    color: #374151;
+}
+
+.date-input:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.filter-btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.filter-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.filter-btn.secondary {
+    background: white;
+    color: #6d28d9;
+    border: 2px solid #6d28d9;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+.filter-status {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.filter-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
 }
 
 /* Stats Grid */
@@ -50,7 +159,7 @@
     display: flex;
     align-items: center;
     gap: 1.2rem;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
 }
 
 .stat-card:hover {
@@ -94,6 +203,7 @@
     color: #6b7280;
     margin: 0 0 0.5rem 0;
     font-weight: 600;
+    transition: color 0.3s ease;
 }
 
 .stat-value {
@@ -101,11 +211,13 @@
     font-weight: 700;
     color: #6d28d9;
     margin: 0;
+    transition: color 0.3s ease;
 }
 
 .stat-label {
     font-size: 0.85rem;
     color: #9ca3af;
+    transition: color 0.3s ease;
 }
 
 /* Analytics Section */
@@ -116,6 +228,7 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.12);
     width: 100%;
     max-width: 1200px;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .section-title {
@@ -123,6 +236,7 @@
     font-weight: 700;
     color: #6d28d9;
     margin: 0 0 1.5rem 0;
+    transition: color 0.3s ease;
 }
 
 .no-data {
@@ -130,6 +244,131 @@
     color: #9ca3af;
     padding: 2rem;
     font-style: italic;
+    transition: color 0.3s ease;
+}
+
+/* Mood Category Stats */
+.mood-category-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.category-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.category-card {
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+}
+
+.category-card.positive {
+    background: linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%);
+}
+
+.category-card.neutral {
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+}
+
+.category-card.negative {
+    background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+}
+
+.category-icon {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.category-card h4 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #374151;
+    margin: 0.5rem 0;
+    transition: color 0.3s ease;
+}
+
+.category-count {
+    font-size: 1rem;
+    color: #6b7280;
+    margin: 0.3rem 0;
+    transition: color 0.3s ease;
+}
+
+.category-percentage {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #6d28d9;
+    margin: 0.5rem 0 0 0;
+    transition: color 0.3s ease;
+}
+
+/* Category Bar Chart */
+.category-bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background: #f9fafb;
+    padding: 2rem;
+    border-radius: 16px;
+    transition: background 0.3s ease;
+}
+
+.category-bar-item {
+    display: grid;
+    grid-template-columns: 100px 1fr 80px;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.category-label {
+    font-weight: 700;
+    color: #374151;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+}
+
+.category-bar-container {
+    background: #e5e7eb;
+    border-radius: 12px;
+    height: 40px;
+    overflow: hidden;
+    transition: background 0.3s ease;
+}
+
+.category-bar {
+    height: 100%;
+    border-radius: 12px;
+    transition: width 0.5s ease;
+}
+
+.category-bar.positive-bar {
+    background: linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%);
+}
+
+.category-bar.neutral-bar {
+    background: linear-gradient(90deg, #e0e7ff, #c7d2fe);
+}
+
+.category-bar.negative-bar {
+    background: linear-gradient(90deg, #fecaca, #fca5a5);
+}
+
+.category-value {
+    text-align: right;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #6d28d9;
+    transition: color 0.3s ease;
 }
 
 /* Mood Distribution */
@@ -159,11 +398,13 @@
 
 .mood-name {
     color: #374151;
+    transition: color 0.3s ease;
 }
 
 .mood-count {
     color: #9ca3af;
     font-size: 0.9rem;
+    transition: color 0.3s ease;
 }
 
 .mood-bar-container {
@@ -171,6 +412,7 @@
     border-radius: 10px;
     height: 30px;
     overflow: hidden;
+    transition: background 0.3s ease;
 }
 
 .mood-bar {
@@ -199,6 +441,7 @@
     text-align: right;
     font-weight: 600;
     color: #6d28d9;
+    transition: color 0.3s ease;
 }
 
 /* Top Moods */
@@ -214,7 +457,7 @@
     border-radius: 16px;
     text-align: center;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .top-mood-card:hover {
@@ -229,6 +472,13 @@
 .top-mood-card.calm { background: linear-gradient(135deg, #93c5fd, #60a5fa); }
 .top-mood-card.sad { background: linear-gradient(135deg, #fecaca, #fca5a5); }
 .top-mood-card.stressed { background: linear-gradient(135deg, #fdba74, #fb923c); }
+.top-mood-card.thoughtful { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); }
+.top-mood-card.curious { background: linear-gradient(135deg, #c7d2fe, #a5b4fc); }
+.top-mood-card.nostalgic { background: linear-gradient(135deg, #fde68a, #fcd34d); }
+.top-mood-card.bored { background: linear-gradient(135deg, #d1d5db, #9ca3af); }
+.top-mood-card.angry { background: linear-gradient(135deg, #fca5a5, #f87171); }
+.top-mood-card.lonely { background: linear-gradient(135deg, #fda4af, #fb7185); }
+.top-mood-card.anxious { background: linear-gradient(135deg, #fed7aa, #fdba74); }
 
 .rank-badge {
     position: absolute;
@@ -245,6 +495,7 @@
     font-weight: 700;
     font-size: 0.9rem;
     box-shadow: 0 4px 10px rgba(109,40,217,0.3);
+    transition: background 0.3s ease;
 }
 
 .mood-info {
@@ -263,40 +514,43 @@
     font-weight: 700;
     color: #374151;
     margin: 0;
+    transition: color 0.3s ease;
 }
 
 .top-mood-card p {
     font-size: 0.95rem;
     color: #6b7280;
     margin: 0;
+    transition: color 0.3s ease;
 }
 
 /* Tag Cloud */
 .tag-cloud {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.7rem;
     justify-content: center;
-    padding: 1rem;
+    padding: 0.6rem;
 }
 
 .cloud-tag {
     display: inline-block;
-    padding: 0.5rem 1rem;
+    padding: 0.35rem 0.8rem;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    border-radius: 20px;
-    font-weight: 600;
+    border-radius: 16px;
+    font-size: 0.95rem;
+    font-weight: 500;
     transition: transform 0.2s ease;
 }
 
 .cloud-tag:hover {
-    transform: scale(1.1);
+    transform: scale(1.05);
 }
 
 .tag-count {
-    font-size: 0.8em;
-    opacity: 0.9;
+    font-size: 0.65em;
+    opacity: 0.85;
 }
 
 /* Tag Breakdown */
@@ -322,11 +576,13 @@
 .tag-name {
     font-weight: 600;
     color: #6d28d9;
+    transition: color 0.3s ease;
 }
 
 .tag-stat {
     font-size: 0.85rem;
     color: #9ca3af;
+    transition: color 0.3s ease;
 }
 
 .tag-bar-container {
@@ -334,6 +590,7 @@
     border-radius: 10px;
     height: 30px;
     overflow: hidden;
+    transition: background 0.3s ease;
 }
 
 .tag-bar {
@@ -347,6 +604,7 @@
     text-align: right;
     font-weight: 600;
     color: #6d28d9;
+    transition: color 0.3s ease;
 }
 
 /* Word Count Stats */
@@ -387,6 +645,7 @@
     font-weight: 600;
     color: #374151;
     margin-bottom: 1rem;
+    transition: color 0.3s ease;
 }
 
 .chart-bars {
@@ -398,6 +657,7 @@
     background: #f9fafb;
     border-radius: 12px;
     overflow-x: auto;
+    transition: background 0.3s ease;
 }
 
 .chart-bar-wrapper {
@@ -422,6 +682,10 @@
     padding-top: 0.3rem;
 }
 
+.chart-bar.avg-bar {
+    background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);
+}
+
 .bar-value {
     font-size: 0.7rem;
     font-weight: 600;
@@ -433,6 +697,7 @@
     color: #6b7280;
     writing-mode: horizontal-tb;
     text-align: center;
+    transition: color 0.3s ease;
 }
 
 /* Quick Actions */
@@ -465,11 +730,189 @@
     background: white;
     color: #6d28d9;
     border: 2px solid #6d28d9;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .action-btn:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+
+
+.dashboard-container.dark {
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%);
+}
+
+.dark .page-title {
+    color: #a78bfa;
+}
+
+.dark .loading {
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.dark .loading p {
+    color: #9ca3af;
+}
+
+.dark .date-filter-section {
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.dark .filter-header h3 {
+    color: #a78bfa;
+}
+
+.dark .date-input-group label {
+    color: #e5e7eb;
+}
+
+.dark .date-input {
+    background: #374151;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+.dark .date-input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+}
+
+.dark .filter-btn.secondary {
+    background: #374151;
+    color: #a78bfa;
+    border-color: #a78bfa;
+}
+
+.dark .filter-btn.secondary:hover {
+    background: #4b5563;
+}
+
+.dark .stat-card {
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.dark .stat-content h3 {
+    color: #9ca3af;
+}
+
+.dark .stat-value {
+    color: #a78bfa;
+}
+
+.dark .stat-label {
+    color: #6b7280;
+}
+
+.dark .analytics-section {
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.dark .section-title {
+    color: #a78bfa;
+}
+
+.dark .no-data {
+    color: #6b7280;
+}
+
+.dark .category-card h4 {
+    color: #1f2937;
+}
+
+.dark .category-count {
+    color: #374151;
+}
+
+.dark .category-percentage {
+    color: #1e1b4b;
+}
+
+.dark .category-bar-chart {
+    background: #111827;
+}
+
+.dark .category-label {
+    color: #e5e7eb;
+}
+
+.dark .category-bar-container {
+    background: #374151;
+}
+
+.dark .category-value {
+    color: #a78bfa;
+}
+
+.dark .mood-name {
+    color: #e5e7eb;
+}
+
+.dark .mood-count {
+    color: #6b7280;
+}
+
+.dark .mood-bar-container {
+    background: #374151;
+}
+
+.dark .mood-percentage {
+    color: #a78bfa;
+}
+
+.dark .rank-badge {
+    background: #a78bfa;
+}
+
+.dark .top-mood-card h4 {
+    color: #1f2937;
+}
+
+.dark .top-mood-card p {
+    color: #374151;
+}
+
+.dark .tag-name {
+    color: #a78bfa;
+}
+
+.dark .tag-stat {
+    color: #6b7280;
+}
+
+.dark .tag-bar-container {
+    background: #374151;
+}
+
+.dark .tag-percentage {
+    color: #a78bfa;
+}
+
+.dark .chart-title {
+    color: #e5e7eb;
+}
+
+.dark .chart-bars {
+    background: #111827;
+}
+
+.dark .bar-label {
+    color: #9ca3af;
+}
+
+.dark .action-btn.secondary {
+    background: #374151;
+    color: #a78bfa;
+    border-color: #a78bfa;
+}
+
+.dark .action-btn.secondary:hover {
+    background: #4b5563;
 }
 
 /* Responsive Design */
@@ -486,6 +929,20 @@
         grid-template-columns: 1fr;
     }
 
+    .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-buttons {
+        flex-direction: column;
+    }
+
+    .filter-btn {
+        width: 100%;
+    }
+
+    .category-bar-item,
     .mood-item,
     .tag-breakdown-item {
         grid-template-columns: 1fr;
@@ -493,7 +950,8 @@
     }
 
     .mood-percentage,
-    .tag-percentage {
+    .tag-percentage,
+    .category-value {
         text-align: left;
     }
 
