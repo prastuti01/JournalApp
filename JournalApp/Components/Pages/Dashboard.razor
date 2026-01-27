@@ -407,7 +407,7 @@
         // Start with base query
         var query = Db.JournalEntries.AsQueryable();
         
-        // Filter by current user's entries only (same as calendar screen)
+        // Filter by current user's entries only 
         // This ensures each user only sees their own data
         if (AuthState.CurrentUserId.HasValue)
         {

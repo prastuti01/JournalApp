@@ -2,43 +2,50 @@
 @inject NavigationManager NavigationManager
 @implements IDisposable
 
+<!-- Top navigation bar with app branding -->
 <div class="top-row px-3 navbar navbar-dark">
     <div class="container-fluid text-center">
         <a class="navbar-brand" href="">Journalia</a>
     </div>
 </div>
 
+<!-- Mobile menu toggle checkbox -->
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
+<!-- Scrollable navigation menu -->
 <div class="nav-scrollable" @onclick="CloseMenu">
     <nav class="nav flex-column">
         @if (AuthState.IsAuthenticated)
         {
+            <!-- Dashboard link -->
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                     <span class="bi bi-bar-chart-line-fill nav-menu-icon"></span> Dashboard
                 </NavLink>
             </div>
             
+            <!-- My Journals link -->
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="myJournals">
                     <span class="bi bi-clock-history nav-menu-icon"></span> My Journals
                 </NavLink>
             </div>
             
+            <!-- Create new journal link -->
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="create">
                     <span class="bi bi-plus-square-fill nav-menu-icon"></span> Create
                 </NavLink>
             </div>
+            
+            <!-- Calendar view link -->
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="calendar">
                     <span class="bi bi-calendar-event nav-menu-icon"></span> Calendar
                 </NavLink>
             </div>
             
-
-            <!-- Logout stays here in sidebar -->
+            <!-- Logout button with separator -->
             <div class="nav-item px-3 mt-4 border-top pt-3">
                 <button class="nav-link text-danger w-100 text-start" @onclick="HandleLogout">
                     <span class="bi bi-box-arrow-right nav-menu-icon"></span> Logout
@@ -47,11 +54,14 @@
         }
         else
         {
+            <!-- Login link for unauthenticated users -->
             <div class="nav-item px-3 mt-4">
                 <NavLink class="nav-link" href="login">
                     <span class="bi bi-box-arrow-in-right nav-menu-icon"></span> Login
                 </NavLink>
             </div>
+            
+            <!-- Register link for new users -->
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="register">
                     <span class="bi bi-person-plus-fill nav-menu-icon"></span> Register
@@ -62,22 +72,26 @@
 </div>
 
 @code {
+    // Subscribe to authentication state changes on initialization
     protected override void OnInitialized()
     {
         AuthState.OnChange += StateHasChanged;
     }
 
+    // Cleanup event subscription to prevent memory leaks
     public void Dispose()
     {
         AuthState.OnChange -= StateHasChanged;
     }
 
+    // Handle user logout and redirect to login page
     private void HandleLogout()
     {
         AuthState.Logout();
         NavigationManager.NavigateTo("/login", forceLoad: true);
     }
 
+    // Close mobile menu when clicking outside
     private void CloseMenu()
     {
         // close mobile menu on click outside

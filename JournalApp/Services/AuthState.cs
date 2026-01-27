@@ -1,10 +1,14 @@
 namespace JournalApp.Services;
 
+// Service for managing user authentication state across the application
 public class AuthState
 {
+    // Event to notify subscribers when authentication state changes
     public event Action? OnChange;
     
     private bool _isAuthenticated;
+    
+    // Property indicating if user is currently authenticated
     public bool IsAuthenticated
     {
         get => _isAuthenticated;
@@ -15,10 +19,16 @@ public class AuthState
         }
     }
     
+    // Currently logged in user's username
     public string? CurrentUsername { get; private set; }
+    
+    // Currently logged in user's ID
     public int? CurrentUserId { get; private set; }
+    
+    // Currently logged in user's email
     public string? CurrentEmail { get; private set; }
 
+    // Log in user and persist session data
     public void Login(int userId, string username, string email)
     {
         CurrentUserId = userId;
@@ -26,13 +36,14 @@ public class AuthState
         CurrentEmail = email;
         IsAuthenticated = true;
         
-        // Save to preferences for persistence
+        // Save to preferences for persistence across app restarts
         Preferences.Set("UserId", userId);
         Preferences.Set("Username", username);
         Preferences.Set("Email", email);
         Preferences.Set("IsAuthenticated", true);
     }
 
+    // Log out user and clear session data
     public void Logout()
     {
         CurrentUserId = null;
@@ -40,13 +51,14 @@ public class AuthState
         CurrentEmail = null;
         IsAuthenticated = false;
         
-        // Clear preferences
+        // Clear saved preferences
         Preferences.Remove("UserId");
         Preferences.Remove("Username");
         Preferences.Remove("Email");
         Preferences.Remove("IsAuthenticated");
     }
 
+    // Restore user session from saved preferences
     public void RestoreSession()
     {
         var isAuthenticated = Preferences.Get("IsAuthenticated", false);
@@ -60,5 +72,6 @@ public class AuthState
         }
     }
 
+    // Notify all subscribers of state change
     private void Notify() => OnChange?.Invoke();
 }

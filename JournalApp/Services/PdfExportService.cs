@@ -5,8 +5,10 @@ using iTextSharp.text.pdf;
 
 namespace JournalApp.Services
 {
+    // Service for exporting journal entries to PDF format
     public class PdfExportService
     {
+        // Generate PDF document from journal entries with optional filters
         public byte[] GenerateJournalPdf(
             List<JournalEntry> entries,
             DateTime? startDate,
@@ -15,28 +17,30 @@ namespace JournalApp.Services
         {
             using (MemoryStream memoryStream = new MemoryStream())
             {
+                // Create PDF document with A4 page size and margins
                 Document document = new Document(PageSize.A4, 36, 36, 50, 50);
                 PdfWriter.GetInstance(document, memoryStream);
                 document.Open();
 
-                // Fonts - use fully qualified names to avoid conflicts
+                // Define fonts for different text styles
                 BaseFont bfArial = BaseFont.CreateFont(BaseFont.HELVETICA, BaseFont.CP1252, BaseFont.NOT_EMBEDDED);
                 iTextSharp.text.Font fontHeader = new iTextSharp.text.Font(bfArial, 18, iTextSharp.text.Font.BOLD, new BaseColor(109, 40, 217)); // Purple
                 iTextSharp.text.Font fontSubHeader = new iTextSharp.text.Font(bfArial, 12, iTextSharp.text.Font.BOLD, new BaseColor(109, 40, 217)); // Purple
                 iTextSharp.text.Font fontNormal = new iTextSharp.text.Font(bfArial, 10);
                 iTextSharp.text.Font fontSmall = new iTextSharp.text.Font(bfArial, 8, iTextSharp.text.Font.ITALIC, new BaseColor(128, 128, 128)); // Gray
 
-                // Title
+                // Add document title
                 Paragraph title = new Paragraph("My Journal Entries", fontHeader);
                 title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
                 document.Add(title);
 
-                // Export info
+                // Add export information section
                 Paragraph info = new Paragraph();
                 info.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
                 info.Font = fontSmall;
                 info.Add(new Phrase($"Total Entries: {entries.Count}\n"));
                 
+                // Add date range if specified
                 if (startDate.HasValue && endDate.HasValue)
                     info.Add(new Phrase($"Date Range: {startDate.Value:MMM dd, yyyy} - {endDate.Value:MMM dd, yyyy}\n"));
                 else if (startDate.HasValue)
@@ -44,9 +48,11 @@ namespace JournalApp.Services
                 else if (endDate.HasValue)
                     info.Add(new Phrase($"Until: {endDate.Value:MMM dd, yyyy}\n"));
                 
+                // Add filtered moods if specified
                 if (selectedMoods != null && selectedMoods.Any())
                     info.Add(new Phrase($"Filtered Moods: {string.Join(", ", selectedMoods)}\n"));
                 
+                // Add export timestamp
                 info.Add(new Phrase($"Exported: {DateTime.Now:MMM dd, yyyy hh:mm tt}"));
                 document.Add(info);
 
@@ -58,22 +64,23 @@ namespace JournalApp.Services
                 document.Add(new Chunk(line));
                 document.Add(new Paragraph("\n"));
 
-                // Add each journal entry
+                // Loop through each journal entry
                 foreach (var entry in entries)
                 {
-                    // Entry box with border
+                    // Create bordered box for each entry
                     PdfPTable entryTable = new PdfPTable(1);
                     entryTable.WidthPercentage = 100;
                     entryTable.SpacingBefore = 10f;
                     entryTable.SpacingAfter = 10f;
 
+                    // Configure cell styling
                     PdfPCell cell = new PdfPCell();
                     cell.BorderColor = new BaseColor(211, 211, 211); // Light gray
                     cell.BorderWidth = 1;
                     cell.Padding = 10;
                     cell.BackgroundColor = new BaseColor(250, 250, 250);
 
-                    // Title and date
+                    // Add entry title and date
                     Paragraph entryTitle = new Paragraph();
                     Chunk titleChunk = new Chunk(entry.Title ?? "Untitled", fontSubHeader);
                     entryTitle.Add(titleChunk);
@@ -81,7 +88,7 @@ namespace JournalApp.Services
                     entryTitle.Add(new Chunk(entry.CreatedAt.ToString("dddd, MMM dd, yyyy"), fontSmall));
                     cell.AddElement(entryTitle);
 
-                    // Content
+                    // Add entry content with HTML tags removed
                     var plainContent = StripHtmlTags(entry.Content ?? "");
                     if (!string.IsNullOrWhiteSpace(plainContent))
                     {
@@ -90,19 +97,21 @@ namespace JournalApp.Services
                         cell.AddElement(content);
                     }
 
-                    // Moods
+                    // Add mood information
                     if (!string.IsNullOrWhiteSpace(entry.PrimaryMood) || !string.IsNullOrWhiteSpace(entry.SecondaryMoods))
                     {
                         Paragraph moods = new Paragraph();
                         moods.SpacingBefore = 5;
                         moods.Add(new Chunk("Moods: ", new iTextSharp.text.Font(bfArial, 9, iTextSharp.text.Font.BOLD)));
 
+                        // Add primary mood with emoji
                         if (!string.IsNullOrWhiteSpace(entry.PrimaryMood))
                         {
                             var emoji = GetMoodEmoji(entry.PrimaryMood);
                             moods.Add(new Chunk($"{emoji} {entry.PrimaryMood} (Primary)  ", fontSmall));
                         }
 
+                        // Add secondary moods with emojis
                         if (!string.IsNullOrWhiteSpace(entry.SecondaryMoods))
                         {
                             var secondaryMoods = entry.SecondaryMoods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -116,13 +125,14 @@ namespace JournalApp.Services
                         cell.AddElement(moods);
                     }
 
-                    // Tags
+                    // Add tags if present
                     if (!string.IsNullOrWhiteSpace(entry.Tags))
                     {
                         Paragraph tags = new Paragraph();
                         tags.SpacingBefore = 5;
                         tags.Add(new Chunk("Tags: ", new iTextSharp.text.Font(bfArial, 9, iTextSharp.text.Font.BOLD)));
 
+                        // Split and format tags with hashtags
                         var tagList = entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                         foreach (var tag in tagList)
                         {
@@ -136,7 +146,7 @@ namespace JournalApp.Services
                     document.Add(entryTable);
                 }
 
-                // Footer
+                // Add footer
                 document.Add(new Paragraph("\n"));
                 Paragraph footer = new Paragraph("This document was exported from Journal App", fontSmall);
                 footer.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
@@ -144,10 +154,12 @@ namespace JournalApp.Services
 
                 document.Close();
 
+                // Return PDF as byte array
                 return memoryStream.ToArray();
             }
         }
 
+        // Remove HTML tags from content to get plain text
         private string StripHtmlTags(string html)
         {
             if (string.IsNullOrWhiteSpace(html)) return "";
@@ -155,6 +167,7 @@ namespace JournalApp.Services
             return Regex.Replace(text, @"\s+", " ").Trim();
         }
 
+        // Get emoji representation for each mood
         private string GetMoodEmoji(string mood)
         {
             return mood switch

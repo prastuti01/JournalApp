@@ -5,6 +5,7 @@
 @inject NavigationManager NavigationManager
 @implements IDisposable
 
+<!-- Redirect unauthenticated users to login page -->
 @if (!AuthState.IsAuthenticated &&
      !NavigationManager.Uri.EndsWith("/login", StringComparison.OrdinalIgnoreCase) &&
      !NavigationManager.Uri.EndsWith("/register", StringComparison.OrdinalIgnoreCase))
@@ -13,15 +14,19 @@
 }
 else
 {
+    <!-- Main layout wrapper with dynamic theme class -->
     <div class="page @ThemeService.CurrentTheme">
+        <!-- Sidebar navigation menu -->
         <div class="sidebar">
             <NavMenu />
         </div>
 
         <main>
+            <!-- Top bar with user info and theme toggle -->
             <div class="top-row px-4">
                 @if (AuthState.IsAuthenticated)
                 {
+                    <!-- Display welcome message with username -->
                     <span class="fw-medium user-welcome">
                         Welcome, <strong>@AuthState.CurrentUsername</strong>
                     </span>
@@ -31,17 +36,20 @@ else
                 <button @onclick="ToggleTheme" class="theme-toggle-btn" title="Toggle Theme">
                     @if (ThemeService.CurrentTheme == "light")
                     {
+                        <!-- Show dark mode option -->
                         <span class="theme-icon">🌙</span>
                         <span class="theme-text">Dark</span>
                     }
                     else
                     {
+                        <!-- Shows light mode option -->
                         <span class="theme-icon">☀️</span>
                         <span class="theme-text">Light</span>
                     }
                 </button>
             </div>
 
+            <!-- Main content area -->
             <article class="content px-4">
                 @Body
             </article>
@@ -50,21 +58,25 @@ else
 }
 
 @code {
+    // Subscribe to theme change events on component initialization
     protected override void OnInitialized()
     {
         ThemeService.OnThemeChanged += OnThemeChanged;
     }
 
+    // Toggle between light and dark themes
     private void ToggleTheme()
     {
         ThemeService.ToggleTheme();
     }
 
+    // Update UI when theme changes
     private void OnThemeChanged()
     {
         StateHasChanged();
     }
 
+    // Cleanup event subscription to prevent memory leaks
     public void Dispose()
     {
         ThemeService.OnThemeChanged -= OnThemeChanged;

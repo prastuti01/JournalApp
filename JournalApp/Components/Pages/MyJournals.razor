@@ -191,7 +191,7 @@
     private DateTime? endDate;
     private HashSet<string> selectedMoods = new();
     private int _page = 1;
-    private const int PageSize = 5;
+    private const int PageSize = 2;
     private int totalPages = 1;
     private CancellationTokenSource? _debounceCts;
     
@@ -339,7 +339,7 @@
                 }
             );
 
-            Console.WriteLine($"✅ PDF ready to save: {fileName}");
+            Console.WriteLine($" PDF ready to save: {fileName}");
         }
         catch (Exception ex)
         {
@@ -352,7 +352,7 @@
                 var filePath = Path.Combine(documentsPath, fileName);
                 await File.WriteAllBytesAsync(filePath, pdfBytes);
                 
-                Console.WriteLine($"✅ PDF saved to Documents: {filePath}");
+                Console.WriteLine($" PDF saved to Documents: {filePath}");
                 
                 // Try to open it
                 await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(
@@ -489,7 +489,7 @@
             var entry = await Db.JournalEntries.FindAsync(entryToDelete.Value);
             if (entry != null)
             {
-                // IMPORTANT: Verify user can delete this entry
+                //  Verify user can delete this entry
                 bool canDelete = 
                     (entry.UserId == null || entry.UserId == 0) || // Legacy entries
                     (AuthState.CurrentUserId.HasValue && entry.UserId == AuthState.CurrentUserId.Value); // User's own entry

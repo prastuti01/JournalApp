@@ -4,41 +4,46 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using JournalApp.Data;
-using JournalApp.Models;
+using JournalApp.Entities;  
 using Microsoft.EntityFrameworkCore;
 
 namespace JournalApp.Services
 {
+    // Service for handling user authentication and registration
     public class AuthenticationService
     {
         private readonly AppDbContext _context;
 
+        // Constructor injecting database context
         public AuthenticationService(AppDbContext context)
         {
             _context = context;
         }
 
+        // Register a new user with validation
         public async Task<(bool Success, string Message, User? User)> RegisterAsync(string username, string email, string password)
         {
             try
             {
-                // Validate input
+                // Validate username length
                 if (string.IsNullOrWhiteSpace(username) || username.Length < 3)
                 {
                     return (false, "Username must be at least 3 characters long.", null);
                 }
 
+                // Validate email format
                 if (string.IsNullOrWhiteSpace(email) || !IsValidEmail(email))
                 {
                     return (false, "Please provide a valid email address.", null);
                 }
 
+                // Validate password length
                 if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
                 {
                     return (false, "Password must be at least 6 characters long.", null);
                 }
 
-                // Check if username already exists
+                // Check if username is already taken
                 var existingUsername = await _context.Users
                     .FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
                 
@@ -47,7 +52,7 @@ namespace JournalApp.Services
                     return (false, "Username already exists.", null);
                 }
 
-                // Check if email already exists
+                // Check if email is already registered
                 var existingEmail = await _context.Users
                     .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
                 
@@ -56,7 +61,7 @@ namespace JournalApp.Services
                     return (false, "Email already exists.", null);
                 }
 
-                // Create new user
+                // Create new user with hashed password
                 var user = new User
                 {
                     Username = username.Trim(),
@@ -66,6 +71,7 @@ namespace JournalApp.Services
                     LastLogin = DateTime.Now
                 };
 
+                // Save user to database
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
 
@@ -77,15 +83,18 @@ namespace JournalApp.Services
             }
         }
 
+        // Authenticate user login credentials
         public async Task<(bool Success, string Message, User? User)> LoginAsync(string username, string password)
         {
             try
             {
+                // Validate input fields
                 if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
                 {
                     return (false, "Username and password are required.", null);
                 }
 
+                // Find user by username
                 var user = await _context.Users
                     .FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
 
@@ -94,12 +103,13 @@ namespace JournalApp.Services
                     return (false, "Invalid username or password.", null);
                 }
 
+                // Verify password hash
                 if (!VerifyPassword(password, user.PasswordHash))
                 {
                     return (false, "Invalid username or password.", null);
                 }
 
-                // Update last login
+                // Update last login timestamp
                 user.LastLogin = DateTime.Now;
                 await _context.SaveChangesAsync();
 
@@ -111,6 +121,7 @@ namespace JournalApp.Services
             }
         }
 
+        // Hash password using SHA256
         private string HashPassword(string password)
         {
             using (var sha256 = SHA256.Create())
@@ -120,12 +131,14 @@ namespace JournalApp.Services
             }
         }
 
+        // Verify password against stored hash
         private bool VerifyPassword(string password, string hashedPassword)
         {
             var hashOfInput = HashPassword(password);
             return hashOfInput == hashedPassword;
         }
 
+        // Validate email format
         private bool IsValidEmail(string email)
         {
             try
